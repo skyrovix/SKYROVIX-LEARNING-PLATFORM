@@ -7,8 +7,8 @@ import { CourseDetailsPage } from './components/catalog/CourseDetailsPage';
 import { VideoPlayerView } from './components/player/VideoPlayerView';
 import { TextReaderView } from './components/reader/TextReaderView';
 import { UserDashboard } from './components/dashboard/UserDashboard';
-import { AdminDashboard } from './components/admin/AdminDashboard';
 import { LoginPage } from './components/auth/LoginPage';
+import { getAdminPortalUrl, navigateToCrossDomain } from './lib/apiClient';
 import { CertificateVerifyPage } from './components/certificate/CertificateVerifyPage';
 import { CourseCertificatesPage } from './components/certificate/CourseCertificatesPage';
 import { CommandPalette } from './components/common/CommandPalette';
@@ -69,9 +69,13 @@ const MainContent: React.FC = () => {
   const [isInternshipModalOpen, setIsInternshipModalOpen] = useState(false);
   const [catalogFormatFilter, setCatalogFormatFilter] = useState<'all' | 'video' | 'text'>('all');
 
-  // Strict route protection: unauthenticated users cannot access student or admin dashboards
+  // Centralized Admin Enforcement: redirect any /admin path or admin-dashboard view to skyrovix.in/admin
   React.useEffect(() => {
-    if (!isAuthenticated && (currentView === 'user-dashboard' || currentView === 'admin-dashboard')) {
+    if (window.location.pathname.startsWith('/admin') || currentView === 'admin-dashboard') {
+      navigateToCrossDomain(getAdminPortalUrl(), '');
+      return;
+    }
+    if (!isAuthenticated && currentView === 'user-dashboard') {
       setCurrentView('home');
     }
   }, [isAuthenticated, currentView, setCurrentView]);
@@ -118,16 +122,13 @@ const MainContent: React.FC = () => {
         )}
         {currentView === 'practice' && <PracticePage />}
         {currentView === 'course-details' && (
-          <CourseDetailsPage courseId={selectedCourseId || 'vid-fullstack-dev'} />
+          <CourseDetailsPage courseId={selectedCourseId || 'text-html'} />
         )}
         {currentView === 'video-player' && <VideoPlayerView />}
         {currentView === 'text-reader' && <TextReaderView />}
         {currentView === 'login' && <LoginPage />}
         {currentView === 'user-dashboard' && (
           isAuthenticated ? <UserDashboard /> : <HomePage onOpenAuth={handleOpenLogin} />
-        )}
-        {currentView === 'admin-dashboard' && (
-          isAuthenticated && role === 'admin' ? <AdminDashboard /> : <HomePage onOpenAuth={handleOpenLogin} />
         )}
         {currentView === 'certificates' && <CourseCertificatesPage />}
         {currentView === 'course-certificates' && <CourseCertificatesPage />}

@@ -1,6 +1,17 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { VIDEO_COURSES, VideoCourse, VideoLesson } from '../data/videoCoursesData';
+import { SKYROVIX_INSTRUCTOR, VIDEO_COURSES, VideoCourse, VideoLesson } from '../data/videoCoursesData';
 import { getAllTextCourses, TextCourseMetadata } from '../data/textCourseLoader';
+import { getYouTubeThumbnail } from '../utils/youtube';
+import {
+  apiFetch,
+  clearReferralAttribution,
+  getAdminPortalUrl,
+  getAuthToken,
+  getStoredReferralAttribution,
+  navigateToCrossDomain,
+  saveReferralAttribution,
+  setAuthToken,
+} from '../lib/apiClient';
 
 export interface UserNote {
   id: string;
@@ -88,7 +99,7 @@ export interface PlatformContextType {
 
   // Student State
   enrolledCourses: string[];
-  enrollInCourse: (courseId: string) => void;
+  enrollInCourse: (courseId: string, couponCode?: string) => void;
   completedLessons: Record<string, string[]>;
   toggleLessonComplete: (courseId: string, lessonId: string) => void;
   isLessonCompleted: (courseId: string, lessonId: string) => boolean;
@@ -131,10 +142,12 @@ export interface PlatformContextType {
   navigateToVideoCourse: (courseId: string, lessonId?: string) => void;
   navigateToTextCourse: (courseSlug: string, lessonId?: string) => void;
   navigateToDashboard: () => void;
-  navigateToAdmin: (subtab?: string) => void;
-  adminActiveTab: string;
-  setAdminActiveTab: (tab: string) => void;
+  navigateToAdmin: (subtab?: string, forceAdmin?: boolean) => void;
 }
+
+const ADMIN_PANEL_ROLES = new Set(['super_admin', 'admin', 'finance_admin', 'mentor', 'support']);
+const isAdminPanelRole = (rawRole?: string | null) =>
+  ADMIN_PANEL_ROLES.has(String(rawRole || '').trim().toLowerCase());
 
 const PlatformContext = createContext<PlatformContextType | undefined>(undefined);
 
@@ -197,13 +210,12 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [currentView, setCurrentView] = useState<string>('home'); // 'home' | 'catalog' | 'video-player' | 'text-reader' | 'user-dashboard' | 'admin-dashboard' | 'course-details' | 'certificate-verify'
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
-  const [adminActiveTab, setAdminActiveTab] = useState<string>('overview');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Course Lists
   const [videoCourses, setVideoCourses] = useState<VideoCourse[]>(() => {
     const version = localStorage.getItem('skyrovix_video_courses_version');
-    const CURRENT_VERSION = 'v6_pricing_99_299_free';
+    const CURRENT_VERSION = 'v7_admin_managed_empty';
     if (version !== CURRENT_VERSION) {
       localStorage.setItem('skyrovix_video_courses_version', CURRENT_VERSION);
       localStorage.setItem('skyrovix_video_courses', JSON.stringify(VIDEO_COURSES));
@@ -319,55 +331,193 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.setItem('skyrovix_students_live_v2', JSON.stringify(students));
   }, [students]);
 
-  // Fetch real students and synced course overrides from backend DB on mount
+  // Fetch public catalog sync & hydrate authenticated student state from shared API
   useEffect(() => {
     let active = true;
-    const fetchRealUsersAndCourses = async () => {
+    const bootstrap = async () => {
       try {
-        const [ovResp, courseResp] = await Promise.all([
-          fetch('http://localhost:5000/api/admin/overview').catch(() => null),
-          fetch('http://localhost:5000/api/courses/sync').catch(() => null)
-        ]);
-        if (ovResp && ovResp.ok) {
-          const data = await ovResp.json();
-          if (active && Array.isArray(data.students)) {
-            setStudents(data.students);
+        const params = new URLSearchParams(window.location.search);
+        const ssoTicket = params.get('sso_ticket');
+        const refCode = params.get('ref');
+        const refPlatform = params.get('platform') || undefined;
+        const refCampaign = params.get('c') || undefined;
+        const refToken = params.get('att') || undefined;
+
+        if (refCode && refCode.trim()) {
+          const cleanCode = refCode.trim().toUpperCase();
+          const landingUrl = window.location.href;
+          saveReferralAttribution(
+            {
+              code: cleanCode,
+              platform: refPlatform,
+              campaignSlug: refCampaign,
+              attributionToken: refToken,
+              landingUrl,
+              capturedAt: new Date().toISOString(),
+              expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            },
+            true
+          );
+          apiFetch<{
+            tracked?: boolean;
+            attributionToken?: string;
+            expiresAt?: string;
+            attributionWindowDays?: number;
+          }>('/earn-learn/track-click', {
+            method: 'POST',
+            body: JSON.stringify({
+              code: cleanCode,
+              platform: refPlatform,
+              campaignSlug: refCampaign,
+              landingUrl,
+            }),
+          })
+            .then((trackRes) => {
+              if (trackRes?.attributionToken) {
+                saveReferralAttribution(
+                  {
+                    code: cleanCode,
+                    platform: refPlatform,
+                    campaignSlug: refCampaign,
+                    attributionToken: trackRes.attributionToken,
+                    landingUrl,
+                    capturedAt: new Date().toISOString(),
+                    expiresAt:
+                      trackRes.expiresAt ||
+                      new Date(
+                        Date.now() + (trackRes.attributionWindowDays || 30) * 24 * 60 * 60 * 1000
+                      ).toISOString(),
+                  },
+                  true
+                );
+              }
+            })
+            .catch(() => {});
+        }
+
+        if (ssoTicket) {
+          try {
+            const ssoRes = await apiFetch<{ token: string; user: any }>('/auth/sso-exchange', {
+              method: 'POST',
+              body: JSON.stringify({ ticket: ssoTicket }),
+            });
+            if (ssoRes?.token && ssoRes?.user) {
+              setAuthToken(ssoRes.token);
+              const mappedRole: 'student' | 'admin' =
+                isAdminPanelRole(ssoRes.user.role) ? 'admin' : 'student';
+              const profile: UserProfileData = {
+                id: ssoRes.user.id,
+                name: ssoRes.user.name,
+                email: ssoRes.user.email,
+                role: mappedRole,
+                avatar: ssoRes.user.avatar || undefined,
+                phone: ssoRes.user.phone || undefined,
+                college: ssoRes.user.college || undefined,
+                headline: ssoRes.user.headline || undefined,
+                certificateName: ssoRes.user.certificateName || undefined,
+              };
+              if (active) {
+                setIsAuthenticated(true);
+                setCurrentUser(profile);
+                setRole(mappedRole);
+                localStorage.setItem('skyrovix_auth', 'true');
+                localStorage.setItem('skyrovix_user', JSON.stringify(profile));
+                localStorage.setItem('skyrovix_role', mappedRole);
+              }
+            }
+          } catch {
+            // Invalid/expired SSO ticket
+          } finally {
+            params.delete('sso_ticket');
+            const nextSearch = params.toString();
+            const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+            window.history.replaceState({}, '', cleanUrl);
           }
         }
-        if (courseResp && courseResp.ok) {
-          const cData = await courseResp.json();
-          if (!active) return;
-          const deletedIds = new Set<string>(cData.deletedCourseIds || []);
-          if (Array.isArray(cData.videoCourses) && (cData.videoCourses.length > 0 || deletedIds.size > 0)) {
-            setVideoCourses(prev => {
-              const map = new Map<string, VideoCourse>();
-              prev.forEach(c => {
-                if (!deletedIds.has(c.id)) map.set(c.id, c);
-              });
-              cData.videoCourses.forEach((c: VideoCourse) => {
-                if (!deletedIds.has(c.id)) map.set(c.id, c);
-              });
-              return Array.from(map.values());
+
+        const cat = await apiFetch<{ courses?: any[] }>('/courses').catch(() => null);
+        if (active && cat?.courses) {
+          // Strictly mirror published YouTube/Video courses stored in shared MySQL
+          const dbVideos = cat.courses.filter((c) => c.course_type === 'video' && c.curriculum_json);
+          setVideoCourses(() => {
+            const nextVideos: VideoCourse[] = [];
+            dbVideos.forEach((row) => {
+              const modules =
+                typeof row.curriculum_json === 'string'
+                  ? JSON.parse(row.curriculum_json)
+                  : row.curriculum_json;
+              const meta =
+                typeof row.metadata_json === 'string'
+                  ? JSON.parse(row.metadata_json || '{}')
+                  : row.metadata_json || {};
+
+              if (Array.isArray(modules)) {
+                const totalLectures =
+                  Number(meta.totalLectures || row.total_topics || 0) ||
+                  modules.reduce((acc: number, m: any) => acc + (m.lessons?.length || 0), 0);
+                let firstYtThumb = '';
+                for (const m of modules) {
+                  for (const l of m.lessons || []) {
+                    const yt = getYouTubeThumbnail(l.videoUrl || '');
+                    if (yt) {
+                      firstYtThumb = yt;
+                      break;
+                    }
+                  }
+                  if (firstYtThumb) break;
+                }
+
+                const priceNum = Number(row.price || 0);
+                const origNum = Number(row.original_price || 0);
+                const isFree = meta.isFree ?? priceNum === 0;
+
+                nextVideos.push({
+                  id: row.id,
+                  slug: row.slug || row.id,
+                  title: row.name || 'Skyrovix Course',
+                  subtitle: meta.subtitle || row.short_description || '',
+                  category: row.category || 'Full Stack',
+                  level: row.difficulty || 'All Levels',
+                  rating: Number(row.rating || 4.9),
+                  reviewsCount: 120,
+                  enrolledCount: 450,
+                  totalDuration: meta.totalDuration || '2h 30m',
+                  totalLectures,
+                  accentColor: meta.accentColor || '#FB4400',
+                  badge:
+                    meta.badge ||
+                    (isFree ? 'FREE PASS' : `YOUTUBE TRACK • ₹${priceNum}`),
+                  isFree,
+                  price: isFree ? 'Free' : `₹${priceNum}`,
+                  originalPrice: isFree ? '' : origNum > 0 ? `₹${origNum}` : '₹999',
+                  instructor: {
+                    ...SKYROVIX_INSTRUCTOR,
+                    name: row.instructor || SKYROVIX_INSTRUCTOR.name,
+                  },
+                  thumbnail: row.thumbnail_url || firstYtThumb || '',
+                  description: row.short_description || '',
+                  learningOutcomes:
+                    Array.isArray(meta.learningOutcomes) && meta.learningOutcomes.length > 0
+                      ? meta.learningOutcomes
+                      : [
+                          'Master practical concepts with structured YouTube modules & exercises',
+                        ],
+                  prerequisites:
+                    Array.isArray(meta.prerequisites) && meta.prerequisites.length > 0
+                      ? meta.prerequisites
+                      : ['No prior experience required'],
+                  modules,
+                });
+              }
             });
-          }
-          if (Array.isArray(cData.textCourses) && (cData.textCourses.length > 0 || deletedIds.size > 0)) {
-            setTextCourses(prev => {
-              const map = new Map<string, TextCourseMetadata>();
-              prev.forEach(c => {
-                if (!deletedIds.has(c.id)) map.set(c.id, c);
-              });
-              cData.textCourses.forEach((c: TextCourseMetadata) => {
-                if (!deletedIds.has(c.id)) map.set(c.id, c);
-              });
-              return Array.from(map.values());
-            });
-          }
+            return nextVideos;
+          });
         }
-      } catch (e) {
-        // Backend offline; keep cached live data
+      } catch {
+        // Non-blocking catalog bootstrap
       }
     };
-    fetchRealUsersAndCourses();
+    bootstrap();
     return () => {
       active = false;
     };
@@ -468,29 +618,34 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [textCourses]);
 
   // Actions
-  const enrollInCourse = (courseId: string) => {
+  const enrollInCourse = (courseId: string, couponCode?: string) => {
     if (!enrolledCourses.includes(courseId)) {
       setEnrolledCourses(prev => [...prev, courseId]);
       addXP(50);
       const found = videoCourses.find(c => c.id === courseId) || textCourses.find(c => c.id === courseId);
       showGlobalToast(`🎉 Enrolled in "${found?.title || courseId}"! +50 XP earned.`);
 
-      // Persist enrollment to backend DB in real time
-      if (currentUser?.id || currentUser?.email) {
-        fetch('http://localhost:5000/api/enrollments', {
+      // Persist enrollment to shared MySQL backend in real time
+      if (getAuthToken()) {
+        apiFetch('/enrollments', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            userId: currentUser.id,
-            email: currentUser.email,
-            courseId
-          })
+            courseId,
+            courseTitle: found?.title || courseId,
+            couponCode: couponCode || undefined,
+          }),
         }).catch(() => {});
       }
     }
   };
 
   const toggleLessonComplete = (courseId: string, lessonId: string) => {
+    const vid = videoCourses.find(c => c.id === courseId);
+    const txt = textCourses.find(c => c.id === courseId);
+    const totalLessons = vid
+      ? vid.modules.reduce((acc, m) => acc + m.lessons.length, 0)
+      : (txt?.lessons?.length || txt?.lessonsCount || 0);
+
     setCompletedLessons(prev => {
       const courseLessons = prev[courseId] || [];
       const isAlreadyDone = courseLessons.includes(lessonId);
@@ -507,17 +662,15 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       };
     });
 
-    // Sync progress to backend DB in real time
-    if (currentUser?.id || currentUser?.email) {
-      fetch('http://localhost:5000/api/progress/toggle', {
+    // Sync progress to shared MySQL backend in real time
+    if (getAuthToken()) {
+      apiFetch('/progress/toggle', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: currentUser.id,
-          email: currentUser.email,
           courseId,
-          lessonId
-        })
+          lessonId,
+          totalLessons,
+        }),
       }).catch(() => {});
     }
   };
@@ -583,10 +736,19 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
     setNotes(prev => [newNote, ...prev]);
     addXP(25);
+    if (getAuthToken()) {
+      apiFetch('/notes', {
+        method: 'POST',
+        body: JSON.stringify({ courseId, courseTitle, lessonId, lessonTitle, content, timestamp }),
+      }).catch(() => {});
+    }
   };
 
   const deleteNote = (noteId: string) => {
     setNotes(prev => prev.filter(n => n.id !== noteId));
+    if (getAuthToken()) {
+      apiFetch(`/notes/${encodeURIComponent(noteId)}`, { method: 'DELETE' }).catch(() => {});
+    }
   };
 
   const toggleBookmark = (item: Omit<BookmarkItem, 'id'>) => {
@@ -598,6 +760,12 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return [{ ...item, id: `bm-${Date.now()}` }, ...prev];
       }
     });
+    if (getAuthToken()) {
+      apiFetch('/bookmarks/toggle', {
+        method: 'POST',
+        body: JSON.stringify(item),
+      }).catch(() => {});
+    }
   };
 
   const isBookmarked = (courseId: string, lessonId: string): boolean => {
@@ -610,47 +778,24 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const addVideoCourse = (course: VideoCourse) => {
     setVideoCourses(prev => [course, ...prev]);
-    fetch(`http://localhost:5000/api/admin/courses/video/${course.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(course)
-    }).catch(() => {});
   };
 
   const updateVideoCourse = (course: VideoCourse) => {
     setVideoCourses(prev => prev.map(c => c.id === course.id ? course : c));
-    fetch(`http://localhost:5000/api/admin/courses/video/${course.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(course)
-    }).catch(() => {});
   };
 
   const addTextCourse = (course: TextCourseMetadata) => {
     setTextCourses(prev => [course, ...prev]);
-    fetch(`http://localhost:5000/api/admin/courses/text/${course.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(course)
-    }).catch(() => {});
   };
 
   const updateTextCourse = (course: TextCourseMetadata) => {
     setTextCourses(prev => prev.map(c => c.id === course.id ? course : c));
-    fetch(`http://localhost:5000/api/admin/courses/text/${course.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(course)
-    }).catch(() => {});
   };
 
   const deleteCourse = (id: string) => {
     setVideoCourses(prev => prev.filter(c => c.id !== id));
     setTextCourses(prev => prev.filter(c => c.id !== id));
     setEnrolledCourses(prev => prev.filter(cId => cId !== id));
-    fetch(`http://localhost:5000/api/admin/courses/${id}`, {
-      method: 'DELETE'
-    }).catch(() => {});
   };
 
   const updateStudent = (student: StudentProfile) => {
@@ -688,15 +833,16 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       })
     );
 
-    // Sync to local server backend if running
+    // Sync to shared MySQL backend
     try {
-      await fetch('http://localhost:5000/api/auth/profile', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: updatedUser.id, email: updatedUser.email, updates })
-      });
-    } catch (e) {
-      // Server offline / non-blocking
+      if (getAuthToken()) {
+        await apiFetch('/auth/profile', {
+          method: 'PUT',
+          body: JSON.stringify({ updates }),
+        });
+      }
+    } catch {
+      // Non-blocking
     }
 
     showGlobalToast('Profile updated successfully!');
@@ -704,12 +850,18 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Navigators
   const navigateToVideoCourse = (courseId: string, lessonId?: string) => {
-    setSelectedCourseId(courseId);
+    const course = videoCourses.find(c => c.id === courseId || c.slug === courseId);
+    if (!course) {
+      showGlobalToast('This video course has not been published yet. Browse available tracks!');
+      setCurrentView('catalog');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSelectedCourseId(course.id);
     if (lessonId) {
       setSelectedLessonId(lessonId);
     } else {
-      const course = videoCourses.find(c => c.id === courseId);
-      const firstLesson = course?.modules[0]?.lessons[0]?.id || null;
+      const firstLesson = course.modules[0]?.lessons[0]?.id || null;
       setSelectedLessonId(firstLesson);
     }
     setCurrentView('video-player');
@@ -730,25 +882,98 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
-  // SQL / Local Auth Session Initialization on Mount
+  // Hydrate authenticated student state from shared skyrovix_main_db API
   useEffect(() => {
     const syncSession = async () => {
-      try {
+      const token = getAuthToken();
+      if (!token) {
         const isAuth = localStorage.getItem('skyrovix_auth') === 'true';
         const storedUser = localStorage.getItem('skyrovix_user');
-        const storedRole = (localStorage.getItem('skyrovix_role') as 'student' | 'admin') || 'student';
-        
         if (isAuth && storedUser) {
-          const parsed = JSON.parse(storedUser);
-          setIsAuthenticated(true);
-          setCurrentUser(parsed);
-          setRole(storedRole);
-        } else {
-          setIsAuthenticated(false);
-          setCurrentUser(null);
+          // Clear legacy pre-unified session without real JWT
+          localStorage.removeItem('skyrovix_auth');
+          localStorage.removeItem('skyrovix_user');
+          localStorage.removeItem('skyrovix_role');
         }
-      } catch (err) {
-        console.warn('Session verification notice:', err);
+        setIsAuthenticated(false);
+        setCurrentUser(null);
+        return;
+      }
+
+      try {
+        const me = await apiFetch<{ user: any }>('/auth/user');
+        if (!me?.user) throw new Error('Invalid session');
+        const mappedRole: 'student' | 'admin' =
+          isAdminPanelRole(me.user.role) ? 'admin' : 'student';
+        const profile: UserProfileData = {
+          id: me.user.id,
+          name: me.user.name,
+          email: me.user.email,
+          role: mappedRole,
+          avatar: me.user.avatar || undefined,
+          phone: me.user.phone || undefined,
+          college: me.user.college || undefined,
+          degree: me.user.degree || undefined,
+          gradYear: me.user.gradYear || undefined,
+          headline: me.user.headline || undefined,
+          bio: me.user.bio || undefined,
+          github: me.user.github || undefined,
+          linkedin: me.user.linkedin || undefined,
+          website: me.user.website || undefined,
+          certificateName: me.user.certificateName || undefined,
+        };
+        setIsAuthenticated(true);
+        setCurrentUser(profile);
+        setRole(mappedRole);
+        localStorage.setItem('skyrovix_auth', 'true');
+        localStorage.setItem('skyrovix_user', JSON.stringify(profile));
+        localStorage.setItem('skyrovix_role', mappedRole);
+
+        const state = await apiFetch<{
+          enrolledCourseIds: string[];
+          completedLessons: Record<string, string[]>;
+          notes: any[];
+          bookmarks: any[];
+          xp: number;
+          streakDays: number;
+        }>('/courses/my-state').catch(() => null);
+
+        if (state) {
+          setEnrolledCourses(state.enrolledCourseIds || []);
+          setCompletedLessons(state.completedLessons || {});
+          setNotes(
+            (state.notes || []).map((n) => ({
+              id: n.id,
+              courseId: n.course_id,
+              courseTitle: n.course_title,
+              lessonId: n.lesson_id,
+              lessonTitle: n.lesson_title,
+              content: n.content,
+              timestamp: n.timestamp,
+              createdAt: n.created_at,
+            }))
+          );
+          setBookmarks(
+            (state.bookmarks || []).map((b) => ({
+              id: b.id,
+              courseId: b.course_id,
+              courseSlug: b.course_slug,
+              courseTitle: b.course_title,
+              lessonId: b.lesson_id,
+              lessonTitle: b.lesson_title,
+              courseType: b.course_type || 'video',
+            }))
+          );
+          setUserXP(Number(state.xp || 0));
+          setStreakDays(Number(state.streakDays || 1));
+        }
+      } catch {
+        setAuthToken(null);
+        localStorage.removeItem('skyrovix_auth');
+        localStorage.removeItem('skyrovix_user');
+        localStorage.removeItem('skyrovix_role');
+        setIsAuthenticated(false);
+        setCurrentUser(null);
       }
     };
     syncSession();
@@ -762,48 +987,44 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return { success: false, error: 'Email and password are required.' };
     }
     try {
-      // 1. Authenticate with backend API
-      try {
-        const resp = await fetch('http://localhost:5000/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email.trim(), password })
-        });
-        if (resp.ok) {
-          const result = await resp.json();
-          const u = result.user;
-          const targetRole: 'student' | 'admin' =
-            u.role || (email.toLowerCase().includes('admin') ? 'admin' : 'student');
-          const profile = { id: u.id, name: u.name, email: u.email, role: targetRole };
-          setIsAuthenticated(true);
-          setCurrentUser(profile);
-          setRole(targetRole);
-          localStorage.setItem('skyrovix_auth', 'true');
-          localStorage.setItem('skyrovix_user', JSON.stringify(profile));
-          localStorage.setItem('skyrovix_role', targetRole);
-          return { success: true, role: targetRole };
-        }
-      } catch (e) {
-        // Backend offline or local fallback
-      }
+      const result = await apiFetch<{ token: string; user: any }>('/auth/signin', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), password, platform: 'course' }),
+      });
 
-      // 2. Direct local verification fallback
-      const targetRole: 'student' | 'admin' = email.toLowerCase().includes('admin') ? 'admin' : 'student';
-      const fallbackProfile = {
-        id: `usr-${Date.now()}`,
-        name: email.split('@')[0],
-        email: email.trim(),
-        role: targetRole
+      const u = result.user;
+      setAuthToken(result.token);
+      const targetRole: 'student' | 'admin' =
+        isAdminPanelRole(u.role) ? 'admin' : 'student';
+      const profile: UserProfileData = {
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: targetRole,
+        avatar: u.avatar || undefined,
+        phone: u.phone || undefined,
+        college: u.college || undefined,
+        headline: u.headline || undefined,
+        certificateName: u.certificateName || undefined,
       };
       setIsAuthenticated(true);
-      setCurrentUser(fallbackProfile);
+      setCurrentUser(profile);
       setRole(targetRole);
+      setUserXP(Number(u.xp || 0));
+      setStreakDays(Number(u.streakDays || 1));
       localStorage.setItem('skyrovix_auth', 'true');
-      localStorage.setItem('skyrovix_user', JSON.stringify(fallbackProfile));
+      localStorage.setItem('skyrovix_user', JSON.stringify(profile));
       localStorage.setItem('skyrovix_role', targetRole);
+
+      const state = await apiFetch<any>('/courses/my-state').catch(() => null);
+      if (state) {
+        setEnrolledCourses(state.enrolledCourseIds || []);
+        setCompletedLessons(state.completedLessons || {});
+      }
+
       return { success: true, role: targetRole };
     } catch (err: any) {
-      return { success: false, error: err.message || 'Login failed. Please check your credentials.' };
+      return { success: false, error: err.message || 'Invalid email or password.' };
     }
   };
 
@@ -816,76 +1037,44 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return { success: false, error: 'Full name, email, and password are required.' };
     }
     try {
-      const userRole: 'student' | 'admin' = email.toLowerCase().includes('admin')
-        ? 'admin'
-        : 'student';
+      const pendingAttr = getStoredReferralAttribution();
+      const result = await apiFetch<{ token: string; user: any }>('/auth/signup', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          platform: 'course',
+          referralCode: pendingAttr?.code || undefined,
+          campaignSlug: pendingAttr?.campaignSlug || undefined,
+          attributionToken: pendingAttr?.attributionToken || undefined,
+          sourcePlatform: pendingAttr?.platform || 'course',
+          landingUrl: pendingAttr?.landingUrl || undefined,
+        }),
+      });
 
-      // 1. Register with express backend and use server-assigned ID
-      let serverUser: any = null;
-      try {
-        const resp = await fetch('http://localhost:5000/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role: userRole })
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          serverUser = data.user;
-        }
-      } catch (e) {
-        // Non-blocking
-      }
-
-      const profile = {
-        id: serverUser?.id || `usr-${Date.now()}`,
-        name: serverUser?.name || name.trim(),
-        email: serverUser?.email || email.trim(),
-        role: (serverUser?.role as 'student' | 'admin') || userRole
+      if (pendingAttr?.code) clearReferralAttribution();
+      setAuthToken(result.token);
+      const u = result.user;
+      const profile: UserProfileData = {
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: 'student',
       };
       setIsAuthenticated(true);
       setCurrentUser(profile);
-      setRole(userRole);
+      setRole('student');
       localStorage.setItem('skyrovix_auth', 'true');
       localStorage.setItem('skyrovix_user', JSON.stringify(profile));
-      localStorage.setItem('skyrovix_role', userRole);
+      localStorage.setItem('skyrovix_role', 'student');
 
-      // Initialize clean slate for the newly registered student
       setEnrolledCourses([]);
       setCompletedLessons({});
-      setUserXP(50);
+      setUserXP(Number(u.xp || 100));
       setStreakDays(1);
       setNotes([]);
       setBookmarks([]);
-      localStorage.setItem(getUserStorageKey('enrolled', email), JSON.stringify([]));
-      localStorage.setItem(getUserStorageKey('completed_lessons', email), JSON.stringify({}));
-      localStorage.setItem(getUserStorageKey('xp', email), '50');
-      localStorage.setItem(getUserStorageKey('streak', email), '1');
-      localStorage.setItem(getUserStorageKey('notes', email), JSON.stringify([]));
-      localStorage.setItem(getUserStorageKey('bookmarks', email), JSON.stringify([]));
-
-      // Add to student directory
-      setStudents(prev => {
-        if (!prev.some(s => s.email.toLowerCase() === email.toLowerCase())) {
-          return [
-            {
-              id: profile.id,
-              name: profile.name,
-              email: profile.email,
-              avatar:
-                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-              role: userRole,
-              enrolledCourseCount: 0,
-              completedLessonsCount: 0,
-              xp: 50,
-              streakDays: 1,
-              lastActive: 'Just now',
-              status: 'Active'
-            },
-            ...prev
-          ];
-        }
-        return prev;
-      });
 
       return { success: true };
     } catch (err: any) {
@@ -894,6 +1083,14 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const logout = async () => {
+    try {
+      if (getAuthToken()) {
+        await apiFetch('/auth/signout', { method: 'POST' });
+      }
+    } catch {
+      // Ignore network errors on signout
+    }
+    setAuthToken(null);
     localStorage.removeItem('skyrovix_auth');
     localStorage.removeItem('skyrovix_user');
     localStorage.removeItem('skyrovix_role');
@@ -924,14 +1121,17 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const navigateToAdmin = (subtab: string = 'overview') => {
-    if (!isAuthenticated || role !== 'admin') {
+  const navigateToAdmin = (_subtab: string = 'overview', forceAdmin = false) => {
+    const hasAdminSession =
+      forceAdmin ||
+      (isAuthenticated && role === 'admin') ||
+      (Boolean(getAuthToken()) && localStorage.getItem('skyrovix_role') === 'admin');
+    if (!hasAdminSession) {
       setCurrentView('home');
       return;
     }
-    setAdminActiveTab(subtab);
-    setCurrentView('admin-dashboard');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Single Centralized Admin Panel lives on skyrovix.in/admin (or localhost:3005/admin locally)
+    void navigateToCrossDomain(getAdminPortalUrl(), '');
   };
 
   return (
@@ -994,9 +1194,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         navigateToVideoCourse,
         navigateToTextCourse,
         navigateToDashboard,
-        navigateToAdmin,
-        adminActiveTab,
-        setAdminActiveTab
+        navigateToAdmin
       }}
     >
       {children}

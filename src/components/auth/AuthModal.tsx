@@ -11,7 +11,7 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, defaultMode = 'login' }) => {
-  const { setCurrentView, login, register } = usePlatform();
+  const { setCurrentView, login, register, navigateToAdmin } = usePlatform();
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(defaultMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -86,11 +86,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, defaultMo
     setTimeout(() => {
       onClose();
       if (res.role === 'admin') {
-        setCurrentView('admin-dashboard');
+        navigateToAdmin('overview', true);
       } else {
         setCurrentView('user-dashboard');
       }
-    }, 400);
+    }, 350);
     setIsLoading(false);
   };
 

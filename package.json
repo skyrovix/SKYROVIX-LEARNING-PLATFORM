@@ -6,20 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "start": "node server/index.js",
     "preview": "vite preview",
     "index-courses": "node scripts/index-course-content.js"
   },
   "dependencies": {
     "@rollup/wasm-node": "^4.68.5",
-    "clsx": "^2.1.1",
-    "cors": "^2.8.6",
-    "express": "^5.3.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "tailwind-merge": "^2.6.0"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",

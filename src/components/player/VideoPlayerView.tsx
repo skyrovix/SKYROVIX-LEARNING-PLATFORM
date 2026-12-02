@@ -80,14 +80,14 @@ export const VideoPlayerView: React.FC = () => {
   const [noteTimestamp, setNoteTimestamp] = useState('04:15');
 
   // Completion Status
-  const isDone = activeLesson ? isLessonCompleted(currentCourse.id, activeLesson.id) : false;
-  const isBm = activeLesson ? isBookmarked(currentCourse.id, activeLesson.id) : false;
-  const courseProgress = getCourseProgress(currentCourse.id, currentCourse.totalLectures);
+  const isDone = currentCourse && activeLesson ? isLessonCompleted(currentCourse.id, activeLesson.id) : false;
+  const isBm = currentCourse && activeLesson ? isBookmarked(currentCourse.id, activeLesson.id) : false;
+  const courseProgress = currentCourse ? getCourseProgress(currentCourse.id, currentCourse.totalLectures) : 0;
 
   // Filter notes for this course & lesson
-  const lessonNotes = notes.filter(
-    n => n.courseId === currentCourse.id && n.lessonId === activeLesson?.id
-  );
+  const lessonNotes = currentCourse
+    ? notes.filter(n => n.courseId === currentCourse.id && n.lessonId === activeLesson?.id)
+    : [];
 
   const handleToggleComplete = () => {
     if (activeLesson) {

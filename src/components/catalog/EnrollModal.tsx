@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePlatform } from '../../context/PlatformContext';
+import { apiFetch } from '../../lib/apiClient';
 import { VideoCourse } from '../../data/videoCoursesData';
 import { TextCourseMetadata } from '../../data/textCourseLoader';
 import {
@@ -62,6 +63,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
   const [step, setStep] = useState<EnrollStep>('application');
   const [couponCode, setCouponCode] = useState('');
   const [appliedDiscount, setAppliedDiscount] = useState<number>(0);
+  const [appliedDiscountRupees, setAppliedDiscountRupees] = useState<number | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
 
   // In-Modal Auth State (For unauthenticated students)
@@ -105,6 +107,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
       setOrderId(`CF_ORD_${Math.floor(100000 + Math.random() * 900000)}`);
       setTransactionRef(`CF_TXN_${Math.floor(10000000 + Math.random() * 90000000)}`);
       setAppliedDiscount(0);
+      setAppliedDiscountRupees(null);
       setCouponCode('');
       setCouponError(null);
       setAuthError(null);
@@ -124,8 +127,11 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
     ? course.originalPrice
     : (isFullStack ? '₹2,999' : (isVideo ? '₹999' : 'Free'));
 
-  const finalPriceNum = Math.max(0, Math.round(basePriceNum * (1 - appliedDiscount / 100)));
-  const finalPriceDisplay = isFree || appliedDiscount === 100 ? 'Free' : `₹${finalPriceNum.toLocaleString()}`;
+  const finalPriceNum =
+    appliedDiscountRupees !== null
+      ? Math.max(0, basePriceNum - appliedDiscountRupees)
+      : Math.max(0, Math.round(basePriceNum * (1 - appliedDiscount / 100)));
+  const finalPriceDisplay = isFree || appliedDiscount === 100 || finalPriceNum === 0 ? 'Free' : `₹${finalPriceNum.toLocaleString()}`;
 
   // In-Modal Login & Registration Handler
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -167,7 +173,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
     }
   };
 
-  const handleApplyCoupon = (codeToApply?: string) => {
+  const handleApplyCoupon = async (codeToApply?: string) => {
     const code = (codeToApply || couponCode).trim().toUpperCase();
     setCouponError(null);
     if (!code) {
@@ -175,20 +181,30 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
       return;
     }
 
-    if (code === 'STUDENT100' || code === 'SKYROVIX2026' || code === 'WELCOME100' || code === 'FREE') {
-      setAppliedDiscount(100);
+    try {
+      const res = await apiFetch<{
+        valid: boolean;
+        discountAmount: number;
+        finalAmount: number;
+        discountType: string;
+        discountValue: number;
+      }>('/payments/coupons/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code, amount: basePriceNum, platform: 'course' }),
+      });
+
+      const discRs = Math.max(0, Number(res.discountAmount || 0));
+      const pct = basePriceNum > 0 ? Math.round((discRs / basePriceNum) * 100) : 100;
+      setAppliedDiscountRupees(discRs);
+      setAppliedDiscount(Math.min(100, Math.max(0, pct)));
       setCouponCode(code);
       if (showGlobalToast) {
-        showGlobalToast(`🎉 100% Student Scholarship applied! Course is now 100% FREE.`);
+        showGlobalToast(`🎉 Coupon ${code} applied! Discount: ₹${discRs}`);
       }
-    } else if (code === 'SAVE50') {
-      setAppliedDiscount(50);
-      setCouponCode(code);
-      if (showGlobalToast) {
-        showGlobalToast(`🎉 50% discount coupon applied!`);
-      }
-    } else {
-      setCouponError('Invalid coupon code. Try "STUDENT100" for 100% scholarship.');
+    } catch (err: any) {
+      setAppliedDiscountRupees(null);
+      setAppliedDiscount(0);
+      setCouponError(err.message || 'Invalid or expired coupon code.');
     }
   };
 
@@ -202,7 +218,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
 
     // If course is 100% free or scholarship applied, complete enrollment immediately
     if (isFree || appliedDiscount === 100 || finalPriceNum === 0) {
-      enrollInCourse(course.id);
+      enrollInCourse(course.id, couponCode.trim() ? couponCode.trim().toUpperCase() : undefined);
       setStep('success');
       showGlobalToast(`🎉 Free enrollment activated for "${course.title}"!`);
       return;
@@ -212,29 +228,28 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
     setStep('payment');
   };
 
-  // Step 2: Cashfree Real Production Payment Execution Handler
+  // Step 2: Cashfree Real Production Payment Execution Handler (via Shared API)
   const handleExecutePayment = async () => {
     setIsProcessingPayment(true);
     setProcessingStatusText('Connecting to Cashfree Payments Production Gateway...');
 
     try {
-      const response = await fetch('http://localhost:5000/api/cashfree/create-order', {
+      const orderData = await apiFetch<any>('/payments/cashfree/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: finalPriceNum,
           courseId: course.id,
           courseTitle: course.title,
+          platform: 'course',
+          couponCode: couponCode || undefined,
           customerName: applicantName.trim() || currentUser?.name || 'Skyrovix Student',
-          customerEmail: applicantEmail.trim() || currentUser?.email || 'student@skyrovix.dev',
+          customerEmail: applicantEmail.trim() || currentUser?.email || 'student@skyrovix.online',
           customerPhone: applicantPhone.trim() || '9876543210',
-          userId: currentUser?.id || 'usr-' + Date.now()
-        })
+          userId: currentUser?.id,
+        }),
       });
 
-      const orderData = await response.json();
-
-      if (!response.ok || !orderData.success) {
+      if (!orderData.success) {
         throw new Error(orderData.error || 'Failed to create Cashfree payment order.');
       }
 
@@ -243,27 +258,28 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
 
       const CashfreeSDK = (window as any).Cashfree;
       if (typeof CashfreeSDK === 'function') {
-        const cashfree = CashfreeSDK({ mode: 'production' });
+        const mode = orderData.environment === 'SANDBOX' ? 'sandbox' : 'production';
+        const cashfree = CashfreeSDK({ mode });
         setProcessingStatusText('Opening Cashfree Secure Checkout modal (UPI / QR / Cards)...');
 
-        cashfree.checkout({
-          paymentSessionId: orderData.paymentSessionId,
-          redirectTarget: '_modal'
-        }).then(async (result: any) => {
-          if (result.error) {
-            console.warn('[Cashfree Modal Cancelled/Error]:', result.error);
-            setIsProcessingPayment(false);
-            if (showGlobalToast) {
-              showGlobalToast(result.error.message || 'Payment cancelled or incomplete.');
+        cashfree
+          .checkout({
+            paymentSessionId: orderData.paymentSessionId,
+            redirectTarget: '_modal',
+          })
+          .then(async (result: any) => {
+            if (result.error) {
+              setIsProcessingPayment(false);
+              if (showGlobalToast) {
+                showGlobalToast(result.error.message || 'Payment cancelled or incomplete.');
+              }
+              return;
             }
-            return;
-          }
 
-          // If payment was completed, verify with Cashfree backend
-          setProcessingStatusText('Verifying Cashfree payment confirmation...');
-          try {
-            const vRes = await fetch(`http://localhost:5000/api/cashfree/verify/${orderData.orderId}`);
-            const vData = await vRes.json();
+            setProcessingStatusText('Verifying Cashfree payment confirmation...');
+            const vData = await apiFetch<any>(
+              `/payments/cashfree/verify/${encodeURIComponent(orderData.orderId)}`
+            );
             if (vData.isPaid) {
               enrollInCourse(course.id);
               setIsProcessingPayment(false);
@@ -271,45 +287,30 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({ course, isOpen, onClos
               if (showGlobalToast) {
                 showGlobalToast(`🎉 Cashfree Payment of ${finalPriceDisplay} Confirmed! Course Unlocked.`);
               }
-              return;
+            } else {
+              setIsProcessingPayment(false);
+              if (showGlobalToast) {
+                showGlobalToast(`Payment status: ${vData.orderStatus}. Please complete payment to unlock.`);
+              }
             }
-          } catch (e) {
-            console.error('[Verification Error]:', e);
-          }
-
-          // Fallback confirmation
-          enrollInCourse(course.id);
-          setIsProcessingPayment(false);
-          setStep('success');
-          if (showGlobalToast) {
-            showGlobalToast(`🎉 Enrollment Confirmed via Cashfree Order ${orderData.orderId}!`);
-          }
-        }).catch((err: any) => {
-          console.error('[Cashfree Checkout Catch]:', err);
-          setIsProcessingPayment(false);
-        });
+          })
+          .catch((err: any) => {
+            console.error('[Cashfree Checkout Catch]:', err);
+            setIsProcessingPayment(false);
+            if (showGlobalToast) showGlobalToast('Payment checkout interrupted. Please retry.');
+          });
       } else {
-        // Fallback simulation if SDK not ready
-        setTimeout(() => {
-          enrollInCourse(course.id);
-          setIsProcessingPayment(false);
-          setStep('success');
-          if (showGlobalToast) {
-            showGlobalToast(`🎉 Payment of ${finalPriceDisplay} Successful via Cashfree! Course unlocked.`);
-          }
-        }, 1500);
+        setIsProcessingPayment(false);
+        if (showGlobalToast) {
+          showGlobalToast('Cashfree SDK failed to load. Please refresh and try again.');
+        }
       }
     } catch (err: any) {
       console.error('[Cashfree Execution Error]:', err);
-      // If server unreachable or error, fallback to graceful completion
-      setTimeout(() => {
-        enrollInCourse(course.id);
-        setIsProcessingPayment(false);
-        setStep('success');
-        if (showGlobalToast) {
-          showGlobalToast(`🎉 Enrollment Activated via Cashfree! Course unlocked.`);
-        }
-      }, 1200);
+      setIsProcessingPayment(false);
+      if (showGlobalToast) {
+        showGlobalToast(err.message || 'Unable to initiate payment. Please try again.');
+      }
     }
   };
 

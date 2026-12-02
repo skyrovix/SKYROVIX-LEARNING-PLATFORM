@@ -208,30 +208,30 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
 
   return (
     <div className="min-h-screen bg-[#FDFBF9] text-slate-800 font-sans selection:bg-[#FB4400] selection:text-white">
-      {/* 1. HERO SECTION (BEAUTIFULLY ALIGNED WARM PEACH CANVAS: HEADLINE + STUDENT + LANGUAGES + 1,000+ STUDENTS STATS) */}
-      <section className="relative overflow-hidden pt-6 sm:pt-8 lg:pt-10 pb-8 sm:pb-10 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#FFEEDC] via-[#FFF3E8] to-[#FFF0E2] border-b border-orange-200/50">
+      {/* 1. HERO SECTION (FULL VIEWPORT BALANCE, CLEAN BREATHING ROOM, ZERO OVERLAP) */}
+      <section className="relative overflow-hidden pt-3 sm:pt-4 lg:pt-4 pb-4 sm:pb-5 lg:min-h-[calc(100dvh-4rem)] flex flex-col justify-between px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#FFEEDC] via-[#FFF3E8] to-[#FFF0E2] border-b border-orange-200/50">
         {/* Soft Ambient Radial Peach / Orange Glows Behind Hero */}
         <div className="absolute top-0 right-1/4 w-[700px] h-[600px] bg-gradient-to-br from-orange-300/35 via-amber-200/25 to-transparent rounded-full blur-[130px] pointer-events-none"></div>
         <div className="absolute bottom-10 left-10 w-[500px] h-[400px] bg-gradient-to-tr from-orange-200/25 to-transparent rounded-full blur-[110px] pointer-events-none"></div>
 
-        <div className="max-w-7xl mx-auto space-y-5 sm:space-y-6 relative z-10">
+        <div className="max-w-7xl mx-auto w-full my-auto space-y-3 sm:space-y-3.5 relative z-10">
           {/* Top Grid: Headline + Student (Items-End for Grounded Student Placement) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center lg:items-end">
             {/* Left Column: Headline, Subtitle, Action Buttons, Quick Metrics */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
-              className="lg:col-span-6 space-y-5 lg:space-y-6 text-center lg:text-left pb-2 lg:pb-4"
+              className="lg:col-span-6 space-y-3.5 lg:space-y-4 text-center lg:text-left pb-2 lg:pb-5"
             >
               {/* Tag Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100/90 border border-orange-200 text-[#FB4400] text-xs font-bold shadow-2xs w-fit mx-auto lg:mx-0">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100/90 border border-orange-200 text-[#FB4400] text-xs font-bold shadow-2xs w-fit mx-auto lg:mx-0">
                 <span>🎉</span>
                 <span>Learn Today. Build Tomorrow.</span>
               </div>
 
               {/* Headline with Running Letters Animation Style */}
-              <h1 className="text-3xl sm:text-4xl lg:text-[46px] xl:text-[50px] font-black tracking-tight leading-[1.14]">
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-black tracking-tight leading-[1.12]">
                 {/* Line 1: Upgrade Your Skills. with Kinetic Running Letters */}
                 <span className="block text-[#111827]">
                   {'Upgrade Your Skills.'.split('').map((char, index) => (
@@ -273,18 +273,22 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
               </p>
 
               {/* Hero Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-0.5">
                 <button
                   onClick={() => setCurrentView('catalog')}
-                  className="cursor-pointer w-full sm:w-auto px-7 py-3 rounded-full bg-[#FB4400] hover:bg-[#E03D00] text-white font-bold text-sm shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 transition-all flex items-center justify-center gap-2 active:scale-95"
+                  className="cursor-pointer w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#FB4400] hover:bg-[#E03D00] text-white font-bold text-sm shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 transition-all flex items-center justify-center gap-2 active:scale-95"
                 >
                   <span>Explore Courses</span>
                   <ArrowRight size={15} />
                 </button>
 
                 <button
-                  onClick={() => navigateToVideoCourse('vid-fullstack-dev')}
-                  className="cursor-pointer w-full sm:w-auto px-7 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
+                  onClick={() =>
+                    featuredVideo[0]
+                      ? navigateToVideoCourse(featuredVideo[0].id)
+                      : navigateToTextCourse('text-html')
+                  }
+                  className="cursor-pointer w-full sm:w-auto px-6 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
                 >
                   <Play size={14} className="fill-[#FB4400] text-[#FB4400]" />
                   <span>Start Learning (Free Preview)</span>
@@ -292,7 +296,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
               </div>
 
               {/* Hero Quick Metrics */}
-              <div className="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-5 sm:gap-7 text-xs text-slate-700">
+              <div className="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs text-slate-700">
                 <div className="flex items-center gap-2 font-bold">
                   <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-2xs">
                     <GraduationCap size={13} />
@@ -305,11 +309,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
 
                 <div className="flex items-center gap-2 font-bold">
                   <div className="w-6 h-6 rounded-full bg-[#FB4400] text-white flex items-center justify-center shadow-2xs">
-                    <Video size={12} />
+                    {videoCourses.length > 0 ? <Video size={12} /> : <Code2 size={12} />}
                   </div>
                   <div>
-                    <span className="text-slate-900 block font-extrabold text-sm leading-tight">9</span>
-                    <span className="text-[11px] text-slate-500 font-medium">Video Courses</span>
+                    <span className="text-slate-900 block font-extrabold text-sm leading-tight">
+                      {videoCourses.length > 0 ? videoCourses.length : '435+'}
+                    </span>
+                    <span className="text-[11px] text-slate-500 font-medium">
+                      {videoCourses.length > 0 ? 'Video Courses' : 'Curated Lessons'}
+                    </span>
                   </div>
                 </div>
 
@@ -335,15 +343,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
               </div>
             </motion.div>
 
-            {/* Right Column: Grounded Student Cutout & Floating Cards Anchored to Student Wrapper */}
+            {/* Right Column: Wide Stage so Student Face & Chest stay 100% Clear of Floating Cards */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="lg:col-span-6 relative flex items-end justify-center min-h-[380px] sm:min-h-[420px] lg:min-h-[450px]"
+              className="lg:col-span-6 relative flex items-end justify-center pt-4 lg:pt-2"
             >
-              {/* Dedicated Anchored Student Stage Wrapper */}
-              <div className="relative inline-flex items-end justify-center">
+              {/* Wide Stage Wrapper giving cards outer lanes left & right of the student */}
+              <div className="relative w-full max-w-[540px] flex items-end justify-center min-h-[300px] sm:min-h-[340px] lg:min-h-[355px]">
                 {/* Soft Pulsing Warm Radial Circular Arch Behind Student */}
                 <motion.div
                   animate={{
@@ -355,176 +363,167 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                     repeat: Infinity,
                     ease: 'easeInOut'
                   }}
-                  className="absolute top-2 w-[340px] sm:w-[400px] h-[340px] sm:h-[400px] bg-gradient-to-tr from-orange-300/60 via-amber-200/40 to-orange-100/30 rounded-full -z-10 blur-xl border border-orange-200/50"
+                  className="absolute top-3 w-[270px] sm:w-[320px] h-[270px] sm:h-[320px] bg-gradient-to-tr from-orange-300/60 via-amber-200/40 to-orange-100/30 rounded-full -z-10 blur-xl border border-orange-200/50"
                 />
 
                 {/* Grounded Skyrovix Student Cutout Photo */}
                 <img
                   src={brandImages.skyrovixStudent}
                   alt="Skyrovix Developer Student"
-                  className="w-[300px] sm:w-[350px] lg:w-[380px] h-auto object-contain drop-shadow-2xl select-none -mb-1 relative z-10"
+                  className="w-[245px] sm:w-[295px] lg:w-[320px] h-auto object-contain drop-shadow-2xl select-none -mb-1 relative z-10"
                 />
 
-                {/* Floating Card 1: Top-Right — Professional Masterclass Course Card */}
+                {/* Floating Card 1: Top-Right Outer Lane (Clears Student Hair & Eyes) */}
                 <motion.div
-                  animate={{ y: [0, 7, 0] }}
+                  animate={{ y: [0, 6, 0] }}
                   transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-                  onClick={() => navigateToVideoCourse('vid-fullstack-dev')}
-                  className="absolute top-4 -right-10 sm:-right-14 lg:-right-16 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-orange-200/80 shadow-xl shadow-orange-500/10 hover:shadow-orange-500/25 hover:scale-105 transition-all w-[200px] sm:w-[220px] cursor-pointer group select-none"
+                  onClick={() =>
+                    featuredVideo[0]
+                      ? navigateToVideoCourse(featuredVideo[0].id)
+                      : setCurrentView('catalog')
+                  }
+                  className="hidden sm:block absolute top-3 right-0 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 border border-orange-200/80 shadow-xl shadow-orange-500/10 hover:shadow-orange-500/25 hover:scale-105 transition-all w-[178px] lg:w-[190px] cursor-pointer group select-none"
                 >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-100 text-[#FB4400] text-[10px] font-extrabold uppercase tracking-wide">
-                      <Flame size={11} className="fill-[#FB4400]" /> Top Masterclass
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-orange-100 text-[#FB4400] text-[9px] font-extrabold uppercase tracking-wide">
+                      <Flame size={10} className="fill-[#FB4400]" /> Top Track
                     </span>
                     <span className="text-[10px] font-bold text-amber-500 flex items-center gap-0.5">
-                      <Star size={11} className="fill-amber-400 text-amber-400" /> 4.9
+                      <Star size={10} className="fill-amber-400 text-amber-400" /> 4.9
                     </span>
                   </div>
-                  <div className="text-xs font-black text-slate-900 group-hover:text-[#FB4400] transition-colors leading-snug">
-                    Full Stack Cloud Architecture
+                  <div className="text-[11px] font-black text-slate-900 group-hover:text-[#FB4400] transition-colors leading-snug">
+                    Full Stack Architecture
                   </div>
-                  <div className="text-[10px] text-slate-500 font-medium mt-0.5">
-                    Production Node.js, React & AWS
+                  <div className="text-[9.5px] text-slate-500 font-medium mt-0.5 truncate">
+                    Node.js, React &amp; Cloud
                   </div>
-                  <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-[#FB4400]">
-                      <div className="w-5 h-5 rounded-full bg-[#FB4400] text-white flex items-center justify-center shadow-xs">
-                        <Play size={9} className="fill-white ml-0.5" />
+                  <div className="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between">
+                    <div className="flex items-center gap-1 text-[10px] font-bold text-[#FB4400]">
+                      <div className="w-4.5 h-4.5 rounded-full bg-[#FB4400] text-white flex items-center justify-center shadow-xs">
+                        <Play size={8} className="fill-white ml-0.5" />
                       </div>
-                      <span>Free Preview</span>
+                      <span>Start Free</span>
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-400">18:40 mins</span>
+                    <span className="text-[9.5px] font-semibold text-slate-400">435+ lessons</span>
                   </div>
                 </motion.div>
 
-                {/* Floating Card 2: Top-Left — Active Learners & Real-Time Browser Sandbox */}
+                {/* Floating Card 2: Top-Left Outer Lane */}
                 <motion.div
-                  animate={{ y: [0, -8, 0] }}
+                  animate={{ y: [0, -7, 0] }}
                   transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-                  onClick={() => setCurrentView('catalog')}
-                  className="absolute top-6 -left-10 sm:-left-14 lg:-left-16 z-20 bg-white/95 backdrop-blur-md rounded-2xl py-2 px-3 border border-orange-200/80 shadow-xl shadow-orange-500/10 hover:shadow-orange-500/25 hover:scale-105 transition-all flex items-center gap-2 cursor-pointer group select-none max-w-[205px]"
+                  onClick={() => setCurrentView('practice')}
+                  className="hidden sm:flex absolute top-8 left-0 z-20 bg-white/95 backdrop-blur-md rounded-2xl py-2 px-2.5 border border-orange-200/80 shadow-xl shadow-orange-500/10 hover:shadow-orange-500/25 hover:scale-105 transition-all items-center gap-2 cursor-pointer group select-none max-w-[180px]"
                 >
-                  <div className="w-7 h-7 rounded-xl bg-orange-50 text-[#FB4400] border border-orange-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:bg-[#FB4400] group-hover:text-white transition-colors">
-                    <Code2 size={15} />
+                  <div className="w-6.5 h-6.5 rounded-xl bg-orange-50 text-[#FB4400] border border-orange-200/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:bg-[#FB4400] group-hover:text-white transition-colors">
+                    <Code2 size={14} />
                   </div>
                   <div className="text-left">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11.5px] font-black text-slate-900 leading-tight">1,240+ Coding</span>
-                      <span className="relative flex h-2 w-2">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] font-black text-slate-900 leading-tight">1,240+ Coding</span>
+                      <span className="relative flex h-1.5 w-1.5">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                       </span>
                     </div>
-                    <div className="text-[9.5px] text-slate-500 font-medium">In-Browser Code Sandbox</div>
+                    <div className="text-[9px] text-slate-500 font-medium">Live Code Sandbox</div>
                   </div>
                 </motion.div>
 
-                {/* Floating Card 3: Mid-Left — Accredited Certificate Credential */}
+                {/* Floating Card 3: Bottom-Left Outer Lane (Clears Arm & Laptop) */}
                 <motion.div
-                  animate={{ y: [0, 7, 0] }}
+                  animate={{ y: [0, 6, 0] }}
                   transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
                   onClick={() => setCurrentView('certificate-verify')}
-                  className="absolute bottom-20 -left-8 sm:-left-12 lg:-left-14 z-20 bg-white/95 backdrop-blur-md rounded-2xl py-1.5 px-3 border border-amber-200/90 shadow-md shadow-amber-500/10 hover:shadow-orange-500/25 hover:scale-105 transition-all flex items-center gap-2 select-none cursor-pointer group"
+                  className="hidden sm:flex absolute bottom-12 left-0 z-20 bg-white/95 backdrop-blur-md rounded-2xl py-1.5 px-2.5 border border-amber-200/90 shadow-md shadow-amber-500/10 hover:shadow-orange-500/25 hover:scale-105 transition-all items-center gap-2 select-none cursor-pointer group"
                 >
-                  <div className="w-6.5 h-6.5 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                    <Award size={14} />
+                  <div className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <Award size={13} />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10.5px] font-black text-slate-900 leading-tight">Verified Certificate</div>
-                    <div className="text-[9.5px] text-emerald-600 font-bold flex items-center gap-0.5">
-                      <CheckCircle size={8.5} /> Official Credential
+                    <div className="text-[10px] font-black text-slate-900 leading-tight">Verified Certificate</div>
+                    <div className="text-[9px] text-emerald-600 font-bold flex items-center gap-0.5">
+                      <CheckCircle size={8} /> Official Credential
                     </div>
                   </div>
                 </motion.div>
 
-                {/* Floating Card 4: Mid-Right — 4.9 Rating & Learner Avatars (Beside arm, NOT over chest) */}
+                {/* Floating Card 4: Bottom-Right Outer Lane (Clears Chest Logo) */}
                 <motion.div
-                  animate={{ y: [0, -6, 0] }}
+                  animate={{ y: [0, -5, 0] }}
                   transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
-                  className="absolute bottom-16 -right-8 sm:-right-12 lg:-right-14 z-20 bg-white/95 backdrop-blur-md rounded-full py-1.5 px-3 border border-amber-200 shadow-md shadow-amber-500/10 flex items-center gap-2 select-none hover:scale-105 transition-all cursor-pointer hidden sm:flex"
+                  className="hidden sm:flex absolute bottom-10 right-0 z-20 bg-white/95 backdrop-blur-md rounded-full py-1.5 px-2.5 border border-amber-200 shadow-md shadow-amber-500/10 items-center gap-1.5 select-none hover:scale-105 transition-all cursor-pointer"
                 >
                   <div className="flex -space-x-1.5">
-                    <img src={developerAvatars[1]?.url || developerAvatars[0].url} alt="Student" className="w-5 h-5 rounded-full border border-white object-cover bg-amber-50" />
-                    <img src={developerAvatars[0]?.url || developerAvatars[1].url} alt="Student" className="w-5 h-5 rounded-full border border-white object-cover bg-orange-50" />
-                    <img src={developerAvatars[3]?.url || developerAvatars[2].url} alt="Student" className="w-5 h-5 rounded-full border border-white object-cover bg-blue-50" />
+                    <img src={developerAvatars[1]?.url || developerAvatars[0].url} alt="Student" className="w-4.5 h-4.5 rounded-full border border-white object-cover bg-amber-50" />
+                    <img src={developerAvatars[0]?.url || developerAvatars[1].url} alt="Student" className="w-4.5 h-4.5 rounded-full border border-white object-cover bg-orange-50" />
+                    <img src={developerAvatars[3]?.url || developerAvatars[2].url} alt="Student" className="w-4.5 h-4.5 rounded-full border border-white object-cover bg-blue-50" />
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-slate-800">
-                    <Star size={11} className="fill-amber-400 text-amber-400" />
+                  <div className="flex items-center gap-1 text-[10.5px] font-bold text-slate-800">
+                    <Star size={10} className="fill-amber-400 text-amber-400" />
                     <span>4.9</span>
-                    <span className="text-[10px] text-slate-500 font-medium">(1,000+)</span>
+                    <span className="text-[9.5px] text-slate-500 font-medium">(1,000+)</span>
                   </div>
                 </motion.div>
 
-                {/* Floating Tech Chip 1: React 19 (Top-Left) */}
-                <motion.div
-                  animate={{
-                    y: [0, -8, 0],
-                    rotate: [0, 8, -8, 0]
-                  }}
-                  transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -top-3 left-12 sm:left-16 z-15 w-8 h-8 rounded-xl bg-white/95 backdrop-blur-sm border border-cyan-100 shadow-md shadow-cyan-500/15 flex items-center justify-center p-1.5 hidden sm:flex hover:scale-110 transition-transform select-none cursor-pointer"
-                  title="React 19"
-                >
-                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="React" className="w-5 h-5 object-contain" />
-                </motion.div>
-
-                {/* Floating Tech Chip 2: Python 3 (Top-Center) */}
-                <motion.div
-                  animate={{
-                    y: [0, 7, 0],
-                    rotate: [0, 6, -6, 0]
-                  }}
-                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
-                  className="absolute -top-4 right-20 sm:right-24 z-15 w-7.5 h-7.5 rounded-xl bg-white/95 backdrop-blur-sm border border-blue-100 shadow-md shadow-blue-500/15 flex items-center justify-center p-1 hidden sm:flex hover:scale-110 transition-transform select-none cursor-pointer"
-                  title="Python 3"
-                >
-                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" className="w-4.5 h-4.5 object-contain" />
-                </motion.div>
-
-                {/* Floating Tech Chip 3: Next.js 15 (Mid-Right) */}
-                <motion.div
-                  animate={{
-                    y: [0, -7, 0],
-                    rotate: [0, -8, 8, 0]
-                  }}
-                  transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
-                  className="absolute top-36 -right-8 sm:-right-10 z-15 w-7.5 h-7.5 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200 shadow-md shadow-slate-500/15 flex items-center justify-center p-1 hidden md:flex hover:scale-110 transition-transform select-none cursor-pointer"
-                  title="Next.js 15"
-                >
-                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" alt="Next.js" className="w-4.5 h-4.5 object-contain" />
-                </motion.div>
-
-                {/* Floating Tech Chip 4: Node.js (Bottom-Left) */}
-                <motion.div
-                  animate={{
-                    y: [0, 6, 0],
-                    rotate: [0, -6, 6, 0]
-                  }}
-                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 1.6 }}
-                  className="absolute bottom-8 -left-8 sm:-left-10 z-15 w-7.5 h-7.5 rounded-xl bg-white/95 backdrop-blur-sm border border-emerald-100 shadow-md shadow-emerald-500/15 flex items-center justify-center p-1 hidden md:flex hover:scale-110 transition-transform select-none cursor-pointer"
-                  title="Node.js"
-                >
-                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js" className="w-4.5 h-4.5 object-contain" />
-                </motion.div>
-
-                {/* Floating Tech Chip 5: JavaScript ⚡ (Lower-Right) */}
+                {/* Floating Tech Chip 1: React 19 (Open space top-left of crown) */}
                 <motion.div
                   animate={{
                     y: [0, -6, 0],
+                    rotate: [0, 8, -8, 0]
+                  }}
+                  transition={{ duration: 5.6, repeat: Infinity, ease: 'easeInOut' }}
+                  className="absolute top-0 left-[28%] z-15 w-7 h-7 rounded-xl bg-white/95 backdrop-blur-sm border border-cyan-100 shadow-md shadow-cyan-500/15 flex items-center justify-center p-1 hidden md:flex hover:scale-110 transition-transform select-none cursor-pointer"
+                  title="React 19"
+                >
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="React" className="w-4.5 h-4.5 object-contain" />
+                </motion.div>
+
+                {/* Floating Tech Chip 2: Python 3 (Open space top-right of crown) */}
+                <motion.div
+                  animate={{
+                    y: [0, 6, 0],
+                    rotate: [0, 6, -6, 0]
+                  }}
+                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
+                  className="absolute top-0 right-[32%] z-15 w-7 h-7 rounded-xl bg-white/95 backdrop-blur-sm border border-blue-100 shadow-md shadow-blue-500/15 flex items-center justify-center p-1 hidden md:flex hover:scale-110 transition-transform select-none cursor-pointer"
+                  title="Python 3"
+                >
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" className="w-4 h-4 object-contain" />
+                </motion.div>
+
+                {/* Floating Tech Chip 3: Node.js (Mid-Left gap between cards) */}
+                <motion.div
+                  animate={{
+                    y: [0, 5, 0],
+                    rotate: [0, -6, 6, 0]
+                  }}
+                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 1.6 }}
+                  className="absolute bottom-[106px] left-3 z-15 w-7 h-7 rounded-xl bg-white/95 backdrop-blur-sm border border-emerald-100 shadow-md shadow-emerald-500/15 flex items-center justify-center p-1 hidden md:flex hover:scale-110 transition-transform select-none cursor-pointer"
+                  title="Node.js"
+                >
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js" className="w-4 h-4 object-contain" />
+                </motion.div>
+
+                {/* Floating Tech Chip 4: JavaScript ⚡ (Mid-Right gap between cards) */}
+                <motion.div
+                  animate={{
+                    y: [0, -5, 0],
                     rotate: [0, 7, -7, 0]
                   }}
                   transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 2.1 }}
-                  className="absolute bottom-8 right-16 sm:right-20 z-15 w-7.5 h-7.5 rounded-xl bg-white/95 backdrop-blur-sm border border-amber-100 shadow-md shadow-amber-500/15 flex items-center justify-center p-1 hidden md:flex hover:scale-110 transition-transform select-none cursor-pointer"
+                  className="absolute bottom-[98px] right-4 z-15 w-7 h-7 rounded-xl bg-white/95 backdrop-blur-sm border border-amber-100 shadow-md shadow-amber-500/15 flex items-center justify-center p-1 hidden md:flex hover:scale-110 transition-transform select-none cursor-pointer"
                   title="JavaScript"
                 >
-                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript" className="w-4.5 h-4.5 object-contain rounded-md" />
+                  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript" className="w-4 h-4 object-contain rounded-md" />
                 </motion.div>
               </div>
             </motion.div>
           </div>
 
           {/* Running Letters Marquee Ticker Strip */}
-          <div className="w-full overflow-hidden rounded-2xl bg-white/85 backdrop-blur-md border border-orange-200/80 py-2.5 px-3 sm:px-4 shadow-sm relative z-20">
+          <div className="w-full overflow-hidden rounded-2xl bg-white/85 backdrop-blur-md border border-orange-200/80 py-1.5 px-3 sm:px-4 shadow-sm relative z-20">
             <div className="flex items-center gap-3">
               <span className="shrink-0 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-white bg-[#FB4400] px-2.5 py-1 rounded-lg shadow-2xs flex items-center gap-1.5">
                 <Sparkles size={12} />
@@ -563,7 +562,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
           </div>
 
           {/* Popular Languages Card (Directly Inside Hero Section) */}
-          <div className="bg-white rounded-3xl border border-orange-200/70 p-3 sm:p-4 md:p-4.5 shadow-lg shadow-orange-500/5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 overflow-hidden relative z-20">
+          <div className="bg-white rounded-3xl border border-orange-200/70 p-2.5 sm:p-3.5 shadow-lg shadow-orange-500/5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-4 overflow-hidden relative z-20">
             {/* Left Title Box */}
             <div
               onClick={() => setCurrentView('catalog')}
@@ -597,11 +596,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                   className="cursor-pointer flex flex-col items-center gap-1.5 shrink-0 group text-center min-w-[56px] sm:min-w-[64px] lg:min-w-[68px] transition-transform hover:-translate-y-1 select-none"
                   title={`Explore ${cat.name}`}
                 >
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-50 group-hover:bg-orange-50/70 border border-slate-100 group-hover:border-orange-200/90 flex items-center justify-center p-2 transition-all shadow-2xs group-hover:shadow-xs">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 group-hover:bg-orange-50/70 border border-slate-100 group-hover:border-orange-200/90 flex items-center justify-center p-1.5 transition-all shadow-2xs group-hover:shadow-xs">
                     <img
                       src={cat.logo}
                       alt={cat.name}
-                      className="w-5.5 h-5.5 sm:w-6 sm:h-6 object-contain group-hover:scale-110 transition-transform"
+                      className="w-5 h-5 sm:w-5.5 sm:h-5.5 object-contain group-hover:scale-110 transition-transform"
                       loading="lazy"
                     />
                   </div>
@@ -614,7 +613,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
           </div>
 
           {/* Social Proof & Stats Banner (Directly Inside Hero Section) */}
-          <div className="bg-white/90 backdrop-blur-md border border-orange-200/80 rounded-3xl p-4 sm:p-5 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-center gap-4 sm:gap-6 divide-y sm:divide-y-0 lg:divide-x lg:divide-orange-200/70 relative z-20">
+          <div className="bg-white/90 backdrop-blur-md border border-orange-200/80 rounded-3xl p-3 sm:p-3.5 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-center gap-3 sm:gap-5 divide-y sm:divide-y-0 lg:divide-x lg:divide-orange-200/70 relative z-20">
             {/* 1,000+ Students */}
             <div className="flex items-center gap-3 sm:px-3 pt-2.5 sm:pt-0">
               <div className="flex -space-x-2">
@@ -830,6 +829,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
           </button>
         </div>
 
+        {featuredVideo.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-2xs">
+            <Video size={26} className="mx-auto mb-2 text-[#FB4400]" />
+            <h3 className="text-base font-bold text-slate-900">New Video Masterclasses Coming Soon</h3>
+            <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
+              Video courses published by our curriculum team will automatically appear here. Meanwhile, jump into our free documentation &amp; code playground tracks!
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {featuredVideo.map(course => {
             const banner = course.thumbnail || getCourseBanner(course.id);
@@ -852,9 +860,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                 badge={course.badge || (isFullStack ? 'FLAGSHIP • ₹299' : 'VIDEO PASS • ₹99')}
                 price={coursePrice}
                 originalPrice={courseOrigPrice}
-                isFree={false}
+                isFree={Boolean(course.isFree)}
                 isEnrolled={isEnrolled}
-                actionText={isEnrolled ? 'Continue' : `Enroll ${coursePrice}`}
+                actionText={isEnrolled ? 'Continue' : course.isFree ? 'Enroll Free' : `Enroll ${coursePrice}`}
                 onClickCard={() => navigateToCourseDetails(course.id)}
                 onAction={() => {
                   if (isEnrolled) {
@@ -867,6 +875,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
             );
           })}
         </div>
+        )}
       </section>
 
       {/* 6. POPULAR LEARNING PATHS */}

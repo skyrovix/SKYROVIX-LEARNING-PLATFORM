@@ -22,7 +22,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const LoginPage: React.FC = () => {
-  const { setCurrentView, login, register } = usePlatform();
+  const { setCurrentView, login, register, navigateToAdmin } = usePlatform();
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -86,15 +86,17 @@ export const LoginPage: React.FC = () => {
 
     setStatusMessage({
       type: 'success',
-      text: `Welcome back! Credentials verified. Accessing dashboard...`
+      text: res.role === 'admin'
+        ? `Welcome back Admin! Credentials verified. Opening Admin Panel...`
+        : `Welcome back! Credentials verified. Accessing dashboard...`
     });
     setTimeout(() => {
       if (res.role === 'admin') {
-        setCurrentView('admin-dashboard');
+        navigateToAdmin('overview', true);
       } else {
         setCurrentView('user-dashboard');
       }
-    }, 450);
+    }, 350);
     setIsSubmitting(false);
   };
 

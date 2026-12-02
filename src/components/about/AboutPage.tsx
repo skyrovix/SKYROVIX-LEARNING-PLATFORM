@@ -594,18 +594,27 @@ export const AboutPage: React.FC = () => {
                 {/* Identity Information */}
                 <div className="pt-3 sm:pt-4 text-center space-y-0.5">
                   <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                    Maheshwaran S
+                    Maheshwaran S.
                   </h3>
                   <div className="text-[10px] font-extrabold text-[#FB4400] tracking-wider uppercase">
-                    CO-FOUNDER & LEAD ARCHITECT
+                    CO-FOUNDER &amp; LEAD ARCHITECT, SKYROVIX
                   </div>
                   <div className="text-[10.5px] sm:text-[11px] text-slate-400 font-medium pt-0.5 leading-snug">
-                    Cloud Infrastructure | Systems Architect
+                    Student | Full Stack Developer | Technology Enthusiast
                   </div>
                 </div>
 
-                {/* Executive Profile Button */}
-                <div className="pt-3 sm:pt-3.5">
+                {/* Executive Profile & LinkedIn Buttons */}
+                <div className="pt-3 sm:pt-3.5 space-y-2">
+                  <a
+                    href="https://www.linkedin.com/in/maheshwaran-s-3307b8417?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cursor-pointer w-full inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white text-xs font-semibold shadow-sm transition-all active:scale-95"
+                  >
+                    <span>Connect on LinkedIn</span>
+                    <ExternalLink size={13} className="shrink-0" />
+                  </a>
                   <a
                     href="https://www.skyrovix.online/founder"
                     target="_blank"
@@ -619,25 +628,31 @@ export const AboutPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column: Co-Founder Sentences & Narrative */}
+            {/* Right Column: Co-Founder Story & Journey */}
             <div className="lg:col-span-8 space-y-3.5 sm:space-y-4 text-slate-600 text-[13.5px] sm:text-[14.5px] leading-relaxed font-normal">
               <p>
-                Behind every responsive user experience, automated code evaluation, and real-time project compilation stands robust, enterprise-grade engineering. For <strong className="text-slate-900 font-bold">Skyrovix</strong>, that architectural backbone was envisioned and forged by <strong className="text-slate-900 font-bold">Maheshwaran S.</strong>
+                Every big journey starts with a small dream. My journey started as a student with a passion for technology and a dream of building something meaningful.
               </p>
               <p>
-                With deep expertise in distributed cloud systems, compiler virtualization, and high-concurrency microservices, Maheshwaran co-founded Skyrovix with an unwavering mission: to eliminate technical friction for students and make production-grade developer environments universally accessible directly inside any web browser.
+                During my college days, I started learning programming and exploring web development. At first, everything was new and challenging. I faced many difficulties while learning new technologies, writing code, fixing errors, and building projects.
               </p>
               <p>
-                Recognising that practical learning requires instantaneous feedback, Maheshwaran engineered the platform’s high-throughput automated code evaluation engine, isolated sandbox runtime environments, and tamper-proof cryptographic QR verification systems.
+                Sometimes things did not work as expected, but I never stopped learning. Every mistake taught me something new, and every challenge made me better.
               </p>
               <p>
-                His architectural discipline ensures that thousands of students can simultaneously compile code across JavaScript, Python, Java, and SQL with sub-second execution speeds, strict zero-trust sandbox isolation, and continuous 99.9% availability.
+                I spent my time learning, practising, building projects, and exploring new technologies. Slowly, my interest in development became a passion.
               </p>
-              <p className="font-extrabold text-slate-900 text-sm sm:text-base pt-0.5 sm:pt-1">
-                Engineering Without Boundaries for <span className="text-[#FB4400]">Every Learner</span>.
+              <p className="font-extrabold text-slate-900 text-sm sm:text-base pt-1">
+                My Journey with <span className="text-[#FB4400]">Skyrovix</span>
               </p>
               <p>
-                As Co-Founder and Lead Architect, Maheshwaran continues to spearhead backend microservices, database scaling, automated project testing pipelines, and verifiable credential cryptography on skyrovix.in.
+                When I became part of Skyrovix as Co-Founder, I got an opportunity to turn my knowledge into real-world projects.
+              </p>
+              <p>
+                Today, I work on website development, backend systems, databases, server management, and new technologies to help Skyrovix grow.
+              </p>
+              <p>
+                My goal is to build a platform where students can learn new skills, work on real projects, and gain practical experience.
               </p>
 
               {/* Technical Capability Chips */}
@@ -676,11 +691,11 @@ export const AboutPage: React.FC = () => {
                   A <span className="text-[#FB4400]">Message from the Co-Founder</span>
                 </h4>
                 <p className="text-xs italic text-slate-600 leading-relaxed font-serif">
-                  “True technology empowerment happens when complex engineering becomes invisible to the learner. Our goal is to provide every student with production-grade development environments from day one, so their only limit is their imagination.”
+                  “I am also a student, and I understand how difficult it can be to learn something new without proper practical experience. I started with basic knowledge, faced many challenges, and learned step by step. I believe that every student has the ability to achieve something great. You don’t need to be perfect to start. Just start learning, keep practising, and never stop improving. Through Skyrovix, I want to help other students learn, build, and grow just like I did.”
                 </p>
                 <div className="flex items-center gap-3 pt-1">
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                    — MAHESHWARAN S
+                    — MAHESHWARAN S.
                   </span>
                   <img
                     src={brandImages.sigCofounder}
@@ -697,11 +712,14 @@ export const AboutPage: React.FC = () => {
             {/* Right Tagline Block */}
             <div className="w-full md:w-auto pt-3 md:pt-0 border-t md:border-t-0 border-slate-200 flex items-center justify-between md:justify-end gap-3 text-left md:text-right shrink-0">
               <div className="space-y-0.5">
-                <p className="text-[11px] sm:text-xs text-slate-700 font-medium">
-                  Empowering 1,000+ Students with Zero-Friction Cloud Sandboxes.
+                <p className="text-xs font-extrabold text-slate-900">
+                  From a Student to a Co-Founder
+                </p>
+                <p className="text-[11px] sm:text-xs text-slate-600 font-medium">
+                  Started as a Learner. Growing as a Builder.
                 </p>
                 <p className="text-xs font-black text-slate-900">
-                  Scalable. · Resilient. · Secure. · Verifiable.
+                  Learn. Practice. Build. Grow.
                 </p>
               </div>
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">

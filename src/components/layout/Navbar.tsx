@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
+import { getInternshipPortalUrl, navigateToCrossDomain } from '../../lib/apiClient';
 import { brandImages } from '../../assets/brandImages';
 import {
   Home,
@@ -232,10 +233,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <div className="absolute -top-1.5 left-8 w-3 h-3 bg-white border-t border-l border-slate-200 rotate-45" />
                     <a
-                      href="https://skyrovix.in"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setProductsDropdownOpen(false)}
+                      href={getInternshipPortalUrl()}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setProductsDropdownOpen(false);
+                        void navigateToCrossDomain(getInternshipPortalUrl(), '/');
+                      }}
                       className="cursor-pointer w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-orange-50 text-left group transition-colors"
                     >
                       <div className="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-slate-200 shadow-sm group-hover:scale-105 group-hover:border-[#FB4400]/40 transition-all overflow-hidden">
@@ -284,16 +287,26 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Section matching user specification without search bar */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Quick Dashboard link - ONLY DISPLAYED WHEN SIGNED IN */}
+          {/* Quick Dashboard & Admin Panel links - ONLY DISPLAYED WHEN SIGNED IN */}
+          {isAuthenticated && role === 'admin' && (
+            <button
+              onClick={() => navigateToAdmin('overview')}
+              className="cursor-pointer hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white hover:bg-[#FB4400] transition-all shadow-xs"
+              title="Open Centralized Admin Panel"
+            >
+              <ShieldCheck size={14} className="shrink-0" />
+              <span>Admin Panel</span>
+            </button>
+          )}
           {isAuthenticated && (
             <button
-              onClick={() => setCurrentView(role === 'admin' ? 'admin-dashboard' : 'user-dashboard')}
+              onClick={() => setCurrentView('user-dashboard')}
               className={`cursor-pointer hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                currentView === 'user-dashboard' || currentView === 'admin-dashboard'
+                currentView === 'user-dashboard'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'text-slate-700 hover:bg-slate-100'
               }`}
-              title={role === 'admin' ? 'Open Admin Console' : 'Open Student Dashboard'}
+              title="Open Student Dashboard"
             >
               {currentUser?.avatar ? (
                 <img
@@ -418,10 +431,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Mobile Our Product: Skyrovix Internship */}
             <a
-              href="https://skyrovix.in"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
+              href={getInternshipPortalUrl()}
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                void navigateToCrossDomain(getInternshipPortalUrl(), '/');
+              }}
               className="cursor-pointer w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left font-semibold text-slate-700 hover:bg-slate-50"
             >
               <div className="flex items-center gap-3">

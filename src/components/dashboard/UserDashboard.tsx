@@ -30,6 +30,7 @@ import {
   ExternalLink,
   MessageCircle,
   Instagram,
+  Youtube,
   Copy,
   FolderOpen,
   Send,
@@ -55,6 +56,46 @@ import {
   BarChart2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const SKYROVIX_SOCIAL_LINKS = {
+  whatsapp: 'https://whatsapp.com/channel/0029VbD67bgEFeXexEbYGI1f',
+  instagram: 'https://www.instagram.com/skyrovix?stkn=ZXY2ZXdxZTM5czNr',
+  youtube: 'https://www.youtube.com/@skyrovix',
+};
+
+/** Official Skyrovix community & social buttons matching Internship dashboard hero styling. */
+const OfficialCommunityButtons: React.FC = () => (
+  <div className="grid grid-cols-3 md:flex md:flex-wrap gap-2 pt-0.5">
+    <button
+      type="button"
+      onClick={() => window.open(SKYROVIX_SOCIAL_LINKS.whatsapp, '_blank', 'noopener,noreferrer')}
+      className="w-full md:w-auto inline-flex items-center justify-center rounded-2xl h-10 px-4 text-xs font-bold bg-[#25D366] hover:bg-[#20ba59] text-white border-0 gap-2 shadow-md shadow-[#25D366]/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+    >
+      <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.704 1.46h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+      </svg>
+      <span className="truncate">WhatsApp</span>
+    </button>
+
+    <button
+      type="button"
+      onClick={() => window.open(SKYROVIX_SOCIAL_LINKS.instagram, '_blank', 'noopener,noreferrer')}
+      className="w-full md:w-auto inline-flex items-center justify-center rounded-2xl h-10 px-4 text-xs font-bold bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-95 text-white border-0 gap-2 shadow-md shadow-pink-500/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+    >
+      <Instagram className="w-4 h-4 shrink-0" />
+      <span className="truncate">Instagram</span>
+    </button>
+
+    <button
+      type="button"
+      onClick={() => window.open(SKYROVIX_SOCIAL_LINKS.youtube, '_blank', 'noopener,noreferrer')}
+      className="w-full md:w-auto inline-flex items-center justify-center rounded-2xl h-10 px-4 text-xs font-bold bg-[#FF0000] hover:bg-[#cc0000] text-white border-0 gap-2 shadow-md shadow-red-500/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+    >
+      <Youtube className="w-4 h-4 shrink-0" />
+      <span className="truncate">YouTube</span>
+    </button>
+  </div>
+);
 
 export const UserDashboard: React.FC = () => {
   const {
@@ -455,6 +496,9 @@ export const UserDashboard: React.FC = () => {
                         <span>Instant Start: HTML5 Free Track</span>
                       </button>
                     </div>
+
+                    {/* Official Community / Social Channels (WhatsApp + Instagram + YouTube) */}
+                    <OfficialCommunityButtons />
                   </div>
                 </div>
 
@@ -569,31 +613,62 @@ export const UserDashboard: React.FC = () => {
 
                   {recommendedTrackCategory === 'flagship' ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {/* Card 1: Full Stack Development (₹299) */}
-                      <ModernCourseCard
-                        title="Full Stack Development"
-                        description="Master modern web development with React, Node.js and databases."
-                        banner={flagshipBanners.fullstack}
-                        category="Development"
-                        lessonsCount="50+ Lessons"
-                        duration="40h"
-                        level="Beginner to Advanced"
-                        badge="PRO TRACK • ₹299"
-                        price="₹299"
-                        originalPrice="₹2,999"
-                        isFree={false}
-                        isEnrolled={enrolledCourses.includes('vid-fullstack-dev')}
-                        actionText={enrolledCourses.includes('vid-fullstack-dev') ? 'Continue' : 'Enroll ₹299'}
-                        onClickCard={() => navigateToCourseDetails('vid-fullstack-dev')}
-                        onAction={() => {
-                          const course = videoCourses.find(c => c.id === 'vid-fullstack-dev');
-                          if (enrolledCourses.includes('vid-fullstack-dev')) {
-                            navigateToVideoCourse('vid-fullstack-dev');
-                          } else if (course) {
-                            openEnrollModal(course);
+                      {/* Card 1: Dynamic Admin Video Course if published, else HTML5 Free Track */}
+                      {videoCourses[0] ? (
+                        <ModernCourseCard
+                          title={videoCourses[0].title}
+                          description={videoCourses[0].subtitle || videoCourses[0].description}
+                          banner={videoCourses[0].thumbnail || flagshipBanners.fullstack}
+                          category={videoCourses[0].category}
+                          lessonsCount={`${videoCourses[0].totalLectures} Lessons`}
+                          duration={videoCourses[0].totalDuration}
+                          level={videoCourses[0].level}
+                          badge={videoCourses[0].badge}
+                          price={videoCourses[0].price || 'Free'}
+                          originalPrice={videoCourses[0].originalPrice}
+                          isFree={Boolean(videoCourses[0].isFree)}
+                          isEnrolled={enrolledCourses.includes(videoCourses[0].id)}
+                          actionText={
+                            enrolledCourses.includes(videoCourses[0].id)
+                              ? 'Continue'
+                              : videoCourses[0].isFree
+                              ? 'Enroll Free'
+                              : `Enroll ${videoCourses[0].price}`
                           }
-                        }}
-                      />
+                          onClickCard={() => navigateToCourseDetails(videoCourses[0].id)}
+                          onAction={() => {
+                            if (enrolledCourses.includes(videoCourses[0].id)) {
+                              navigateToVideoCourse(videoCourses[0].id);
+                            } else {
+                              openEnrollModal(videoCourses[0]);
+                            }
+                          }}
+                        />
+                      ) : (
+                        <ModernCourseCard
+                          title="HTML5 Web Architecture"
+                          description="Master modern HTML5 semantics, SEO foundations, and WCAG accessibility standards."
+                          banner={flagshipBanners.fullstack}
+                          category="Frontend Track"
+                          lessonsCount="35+ Lessons"
+                          duration="18h"
+                          level="Beginner"
+                          badge="100% FREE"
+                          price="Free"
+                          isFree={true}
+                          isEnrolled={enrolledCourses.includes('text-html')}
+                          actionText={enrolledCourses.includes('text-html') ? 'Continue' : 'Start Free'}
+                          onClickCard={() => navigateToCourseDetails('text-html', 'text')}
+                          onAction={() => {
+                            if (enrolledCourses.includes('text-html')) {
+                              navigateToTextCourse('text-html');
+                            } else {
+                              enrollInCourse('text-html');
+                              navigateToTextCourse('text-html');
+                            }
+                          }}
+                        />
+                      )}
 
                       {/* Card 2: Python Programming (FREE) */}
                       <ModernCourseCard
@@ -647,80 +722,77 @@ export const UserDashboard: React.FC = () => {
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {/* Card 1: HTML5 (Video Course ₹99) */}
+                      {/* Card 1: HTML5 (Free Text Track) */}
                       <ModernCourseCard
                         title="HTML5 Web Architecture"
                         description="Master modern HTML5 semantics, SEO foundations, and WCAG accessibility standards."
-                        banner={videoCourses.find(c => c.id === 'vid-html')?.thumbnail || flagshipBanners.fullstack}
+                        banner={getCourseBanner('text-html') || flagshipBanners.fullstack}
                         category="Frontend Track"
-                        lessonsCount="10+ Lessons"
-                        duration="3h 40m"
+                        lessonsCount="35+ Lessons"
+                        duration="18h"
                         level="Beginner"
-                        badge="VIDEO PASS • ₹99"
-                        price="₹99"
-                        originalPrice="₹999"
-                        isFree={false}
-                        isEnrolled={enrolledCourses.includes('vid-html')}
-                        actionText={enrolledCourses.includes('vid-html') ? 'Continue' : 'Enroll ₹99'}
-                        onClickCard={() => navigateToCourseDetails('vid-html')}
+                        badge="100% FREE"
+                        price="Free"
+                        isFree={true}
+                        isEnrolled={enrolledCourses.includes('text-html')}
+                        actionText={enrolledCourses.includes('text-html') ? 'Continue' : 'Start Free'}
+                        onClickCard={() => navigateToCourseDetails('text-html', 'text')}
                         onAction={() => {
-                          const course = videoCourses.find(c => c.id === 'vid-html');
-                          if (enrolledCourses.includes('vid-html')) {
-                            navigateToVideoCourse('vid-html');
-                          } else if (course) {
-                            openEnrollModal(course);
+                          if (enrolledCourses.includes('text-html')) {
+                            navigateToTextCourse('text-html');
+                          } else {
+                            enrollInCourse('text-html');
+                            navigateToTextCourse('text-html');
                           }
                         }}
                       />
 
-                      {/* Card 2: CSS3 (Video Course ₹99) */}
+                      {/* Card 2: CSS3 (Free Text Track) */}
                       <ModernCourseCard
                         title="Modern CSS3 & Responsive Design"
                         description="Master Flexbox, CSS Grid, mobile-first responsive design patterns, and transitions."
-                        banner={videoCourses.find(c => c.id === 'vid-css')?.thumbnail || flagshipBanners.fullstack}
+                        banner={getCourseBanner('text-css') || flagshipBanners.fullstack}
                         category="Frontend Track"
-                        lessonsCount="10+ Lessons"
-                        duration="4h 15m"
+                        lessonsCount="35+ Lessons"
+                        duration="20h"
                         level="Beginner to Intermediate"
-                        badge="VIDEO PASS • ₹99"
-                        price="₹99"
-                        originalPrice="₹999"
-                        isFree={false}
-                        isEnrolled={enrolledCourses.includes('vid-css')}
-                        actionText={enrolledCourses.includes('vid-css') ? 'Continue' : 'Enroll ₹99'}
-                        onClickCard={() => navigateToCourseDetails('vid-css')}
+                        badge="100% FREE"
+                        price="Free"
+                        isFree={true}
+                        isEnrolled={enrolledCourses.includes('text-css')}
+                        actionText={enrolledCourses.includes('text-css') ? 'Continue' : 'Start Free'}
+                        onClickCard={() => navigateToCourseDetails('text-css', 'text')}
                         onAction={() => {
-                          const course = videoCourses.find(c => c.id === 'vid-css');
-                          if (enrolledCourses.includes('vid-css')) {
-                            navigateToVideoCourse('vid-css');
-                          } else if (course) {
-                            openEnrollModal(course);
+                          if (enrolledCourses.includes('text-css')) {
+                            navigateToTextCourse('text-css');
+                          } else {
+                            enrollInCourse('text-css');
+                            navigateToTextCourse('text-css');
                           }
                         }}
                       />
 
-                      {/* Card 3: JavaScript (Video Course ₹99) */}
+                      {/* Card 3: JavaScript (Free Text Track) */}
                       <ModernCourseCard
                         title="JavaScript Modern Programming"
                         description="Complete modern ES6+, async/await, DOM manipulation, functional paradigms, and REST APIs."
-                        banner={videoCourses.find(c => c.id === 'vid-javascript')?.thumbnail || flagshipBanners.fullstack}
+                        banner={getCourseBanner('text-javascript') || flagshipBanners.fullstack}
                         category="Programming"
-                        lessonsCount="12+ Lessons"
-                        duration="5h 20m"
+                        lessonsCount="40+ Lessons"
+                        duration="25h"
                         level="All Levels"
-                        badge="VIDEO PASS • ₹99"
-                        price="₹99"
-                        originalPrice="₹999"
-                        isFree={false}
-                        isEnrolled={enrolledCourses.includes('vid-javascript')}
-                        actionText={enrolledCourses.includes('vid-javascript') ? 'Continue' : 'Enroll ₹99'}
-                        onClickCard={() => navigateToCourseDetails('vid-javascript')}
+                        badge="100% FREE"
+                        price="Free"
+                        isFree={true}
+                        isEnrolled={enrolledCourses.includes('text-javascript')}
+                        actionText={enrolledCourses.includes('text-javascript') ? 'Continue' : 'Start Free'}
+                        onClickCard={() => navigateToCourseDetails('text-javascript', 'text')}
                         onAction={() => {
-                          const course = videoCourses.find(c => c.id === 'vid-javascript');
-                          if (enrolledCourses.includes('vid-javascript')) {
-                            navigateToVideoCourse('vid-javascript');
-                          } else if (course) {
-                            openEnrollModal(course);
+                          if (enrolledCourses.includes('text-javascript')) {
+                            navigateToTextCourse('text-javascript');
+                          } else {
+                            enrollInCourse('text-javascript');
+                            navigateToTextCourse('text-javascript');
                           }
                         }}
                       />
@@ -794,6 +866,9 @@ export const UserDashboard: React.FC = () => {
                         <span>Code Sandbox</span>
                       </button>
                     </div>
+
+                    {/* Official Community / Social Channels (WhatsApp + Instagram + YouTube) */}
+                    <OfficialCommunityButtons />
                   </div>
 
                   {/* Big Glowing Circular Progress Gauge (Real Progress) */}
@@ -1190,7 +1265,7 @@ export const UserDashboard: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          const targetId = 'vid-html';
+                          const targetId = videoCourses[0]?.id || 'text-html';
                           completeEntireCourse(targetId);
                           setSelectedDashboardCertCourseId(targetId);
                           setCertMode('enrolled');

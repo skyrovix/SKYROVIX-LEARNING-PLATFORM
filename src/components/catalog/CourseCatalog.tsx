@@ -113,7 +113,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
           {/* Quick Metrics Bar */}
           <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-              <div className="text-2xl font-bold text-slate-900 font-display">10</div>
+              <div className="text-2xl font-bold text-slate-900 font-display">{videoCourses.length}</div>
               <div className="text-xs text-slate-500 mt-0.5 font-medium">Video Masterclasses</div>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
@@ -121,8 +121,8 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
               <div className="text-xs text-slate-500 mt-0.5 font-medium">Text Lessons</div>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-              <div className="text-2xl font-bold text-slate-900 font-display">280h+</div>
-              <div className="text-xs text-slate-500 mt-0.5 font-medium">Curriculum Content</div>
+              <div className="text-2xl font-bold text-slate-900 font-display">{textCourses.length}</div>
+              <div className="text-xs text-slate-500 mt-0.5 font-medium">Text Tracks</div>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
               <div className="text-2xl font-bold text-[#FB4400] font-display">100%</div>
@@ -201,6 +201,27 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
             </select>
           </div>
         </div>
+
+        {/* Empty Video Courses State */}
+        {formatFilter === 'video' && filteredVideo.length === 0 && (
+          <div className="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-2xs">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#FB4400]">
+              <Video size={22} />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900">No Video Courses Published Yet</h3>
+            <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
+              Video masterclasses created by the Skyrovix Admin team will appear here automatically. Meanwhile, explore our 100% free interactive text tracks!
+            </p>
+            <button
+              type="button"
+              onClick={() => setFormatFilter('text')}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#FB4400] px-4 py-2 text-xs font-bold text-white hover:bg-[#E03D00] transition-colors cursor-pointer"
+            >
+              <FileText size={14} />
+              <span>Browse Free Text Tracks</span>
+            </button>
+          </div>
+        )}
 
         {/* Section 1: Video Courses */}
         {filteredVideo.length > 0 && (
