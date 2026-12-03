@@ -474,6 +474,38 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </button>
 
+            <button
+              onClick={() => {
+                setCurrentView('referral');
+                setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`cursor-pointer w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left font-semibold ${
+                currentView === 'referral' ? 'bg-orange-50 text-[#FB4400] font-bold' : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Share2 size={16} className={currentView === 'referral' ? 'text-[#FB4400]' : 'text-slate-500'} />
+                <span>Earn &amp; Learn</span>
+              </div>
+            </button>
+
+            <button
+              onClick={() => {
+                setCurrentView('rewards');
+                setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`cursor-pointer w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left font-semibold ${
+                currentView === 'rewards' ? 'bg-orange-50 text-[#FB4400] font-bold' : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Gift size={16} className={currentView === 'rewards' ? 'text-[#FB4400]' : 'text-slate-500'} />
+                <span>Rewards Store</span>
+              </div>
+            </button>
+
             {/* Dashboards - ONLY WHEN AUTHENTICATED */}
             {isAuthenticated && (
               <div className="pt-2 border-t border-slate-100 space-y-1">
