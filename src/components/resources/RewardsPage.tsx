@@ -143,6 +143,7 @@ export const RewardsPage: React.FC = () => {
   }
 
   const {
+    settings,
     summary,
     rewards = [],
     vouchers = [],
@@ -152,6 +153,7 @@ export const RewardsPage: React.FC = () => {
   } = data;
 
   const availablePoints = Number(summary?.availablePoints || 0);
+  const minClaimPts = Math.max(1, Number(settings?.min_claim_points || 1000));
   const categories: string[] = ['all', ...Array.from(new Set<string>(rewards.map((r: any) => String(r.category || 'discount')).filter(Boolean)))];
   const filteredRewards = rewards.filter((r: any) =>
     selectedCategory === 'all' || String(r.category || 'discount') === selectedCategory
@@ -268,7 +270,8 @@ export const RewardsPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredRewards.map((rw: any) => {
                 const cost = Number(rw.points_required || 0);
-                const canAfford = availablePoints >= cost;
+                const meetsMinClaim = availablePoints >= minClaimPts;
+                const canAfford = meetsMinClaim && availablePoints >= cost;
                 const stock = Number(rw.stock_count ?? -1);
                 const claimed = Number(rw.claimed_count || 0);
                 const outOfStock = stock >= 0 && claimed >= stock;
@@ -317,7 +320,13 @@ export const RewardsPage: React.FC = () => {
                         ) : (
                           <ShoppingBag size={14} />
                         )}
-                        {outOfStock ? 'Out of Stock' : canAfford ? 'Redeem Voucher' : `Need ${cost - availablePoints} pts`}
+                        {outOfStock
+                          ? 'Out of Stock'
+                          : !meetsMinClaim
+                          ? `Need ${minClaimPts - availablePoints} pts (Min ${minClaimPts})`
+                          : canAfford
+                          ? 'Redeem Voucher'
+                          : `Need ${cost - availablePoints} pts`}
                       </button>
                     </div>
                   </div>
