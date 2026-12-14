@@ -206,8 +206,27 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   })();
 
-  // Navigation
-  const [currentView, setCurrentView] = useState<string>('home'); // 'home' | 'catalog' | 'video-player' | 'text-reader' | 'user-dashboard' | 'admin-dashboard' | 'course-details' | 'certificate-verify'
+  // Navigation (supports direct deep-linking for SEO & AdSense crawlers on /privacy, /terms, /about, etc.)
+  const [currentView, setCurrentView] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'home';
+    const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    const routeMap: Record<string, string> = {
+      '/': 'home',
+      '/courses': 'catalog',
+      '/about': 'about',
+      '/learn-hub': 'learn-hub',
+      '/privacy': 'privacy-policy',
+      '/privacy-policy': 'privacy-policy',
+      '/terms': 'terms',
+      '/refund': 'refund-policy',
+      '/refund-policy': 'refund-policy',
+      '/verify': 'certificate-verify',
+      '/success-stories': 'success-stories',
+      '/login': 'login',
+      '/auth': 'login',
+    };
+    return routeMap[path] || 'home';
+  });
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');

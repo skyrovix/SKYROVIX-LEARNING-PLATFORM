@@ -12,6 +12,7 @@ import { getAdminPortalUrl, navigateToCrossDomain } from './lib/apiClient';
 import { CertificateVerifyPage } from './components/certificate/CertificateVerifyPage';
 import { CourseCertificatesPage } from './components/certificate/CourseCertificatesPage';
 import { CommandPalette } from './components/common/CommandPalette';
+import { CookieConsentBanner } from './components/common/CookieConsentBanner';
 import { CodePlayground } from './components/playground/CodePlayground';
 import { PracticePage } from './components/practice/PracticePage';
 import { AuthModal } from './components/auth/AuthModal';
@@ -69,7 +70,7 @@ const MainContent: React.FC = () => {
   const [isInternshipModalOpen, setIsInternshipModalOpen] = useState(false);
   const [catalogFormatFilter, setCatalogFormatFilter] = useState<'all' | 'video' | 'text'>('all');
 
-  // Centralized Admin Enforcement: redirect any /admin path or admin-dashboard view to skyrovix.in/admin
+  // Centralized Admin Enforcement & Conditional Google AdSense Loader (content-rich views only)
   React.useEffect(() => {
     if (window.location.pathname.startsWith('/admin') || currentView === 'admin-dashboard') {
       navigateToCrossDomain(getAdminPortalUrl(), '');
@@ -77,6 +78,33 @@ const MainContent: React.FC = () => {
     }
     if (!isAuthenticated && currentView === 'user-dashboard') {
       setCurrentView('home');
+    }
+
+    const ADSENSE_CLIENT_ID = 'ca-pub-5755024838228586';
+    const ALLOWED_ADSENSE_VIEWS = new Set([
+      'home',
+      'catalog',
+      'course-details',
+      'about',
+      'learn-hub',
+      'text-reader',
+      'success-stories',
+    ]);
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[data-skyrovix-adsense="true"], script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'
+    );
+
+    if (ALLOWED_ADSENSE_VIEWS.has(currentView)) {
+      if (!existingScript) {
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
+        s.crossOrigin = 'anonymous';
+        s.setAttribute('data-skyrovix-adsense', 'true');
+        document.head.appendChild(s);
+      }
+    } else if (existingScript) {
+      existingScript.remove();
     }
   }, [isAuthenticated, currentView, setCurrentView]);
 
@@ -492,6 +520,7 @@ const MainContent: React.FC = () => {
           </div>
         </footer>
       )}
+      <CookieConsentBanner />
     </div>
   );
 };

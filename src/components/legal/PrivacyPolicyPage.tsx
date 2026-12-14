@@ -79,7 +79,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <span>1. Corporate Information & Scope</span>
             </h2>
             <p>
-              This Privacy Policy applies to the official <strong>Skyrovix Learning Platform</strong> (operating via <code>skyrovix.in</code> and official application endpoints), an MSME-registered technical education enterprise registered in Chennai, Tamil Nadu, India.
+              This Privacy Policy applies to the official <strong>Skyrovix Learning Platform</strong> (operating via <code>skyrovix.online</code> and integrated with <code>skyrovix.in</code>), an MSME-registered technical education enterprise registered in Chennai, Tamil Nadu, India.
             </p>
             <p>
               By accessing our platform, enrolling in our video masterclasses, completing text documentation courses, using our interactive in-browser code sandboxes, or generating course completion certificates, you agree to the collection and handling of your information as outlined herein.
@@ -183,15 +183,61 @@ export const PrivacyPolicyPage: React.FC = () => {
             </ul>
           </section>
 
-          {/* Section 6: Cookies & Local Storage */}
+          {/* Section 6: Cookies, Google AdSense & Local Storage */}
           <section className="space-y-3">
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2">
               <FileText size={18} className="text-[#FB4400]" />
-              <span>6. Local Storage & Cookie Notice</span>
+              <span>6. Cookies, Google AdSense &amp; Local Storage Notice</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
-              We utilize modern browser <code>localStorage</code> to maintain your active login session, your in-progress resume builder draft, sandbox code drafts, and preferred UI settings so your work is never lost across browser refreshes. You may clear your local browser storage at any time via your browser settings.
+              We utilize essential cookies and browser <code>localStorage</code> to maintain your active login session, in-progress resume builder draft, sandbox code drafts, and preferred UI settings.
             </p>
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs text-slate-600">
+              <p className="font-bold text-slate-900 uppercase tracking-wider">
+                Google AdSense &amp; Third-Party Advertising Cookies
+              </p>
+              <ul className="list-disc pl-4 space-y-1.5">
+                <li>
+                  <strong>Third-Party Vendors &amp; Google:</strong> Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to <strong>skyrovix.online</strong> or other websites on the Internet.
+                </li>
+                <li>
+                  <strong>Personalized Advertising:</strong> Google&apos;s use of advertising cookies enables it and its partners to serve relevant advertisements to users based on their visit to Skyrovix and/or other sites across the web.
+                </li>
+                <li>
+                  <strong>How Google Uses Information:</strong> Review{' '}
+                  <a
+                    href="https://policies.google.com/technologies/partner-sites"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FB4400] underline font-semibold"
+                  >
+                    How Google uses data when you use our partners&apos; sites or apps
+                  </a>
+                  .
+                </li>
+                <li>
+                  <strong>Opt-Out Choices:</strong> You may opt out of personalized advertising anytime via{' '}
+                  <a
+                    href="https://adssettings.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FB4400] underline font-semibold"
+                  >
+                    Google Ads Settings
+                  </a>{' '}
+                  or{' '}
+                  <a
+                    href="https://www.aboutads.info/choices/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FB4400] underline font-semibold"
+                  >
+                    www.aboutads.info/choices
+                  </a>
+                  .
+                </li>
+              </ul>
+            </div>
           </section>
 
           {/* Section 7: Grievance Officer & Contact */}
