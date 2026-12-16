@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { PlatformProvider, usePlatform } from './context/PlatformContext';
+import { ScrollProgressBar } from './components/common/Motion';
 import { Navbar } from './components/layout/Navbar';
 import { HomePage } from './components/home/HomePage';
 import { CourseCatalog } from './components/catalog/CourseCatalog';
@@ -128,6 +130,7 @@ const MainContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-800 selection:bg-[#FB4400] selection:text-white">
+      <ScrollProgressBar />
       {/* Top Navbar */}
       {currentView !== 'admin-dashboard' && currentView !== 'login' && (
         <Navbar
@@ -144,40 +147,50 @@ const MainContent: React.FC = () => {
 
       {/* Primary Route/View Canvas */}
       <main className="flex-1">
-        {currentView === 'home' && <HomePage onOpenAuth={handleOpenLogin} />}
-        {currentView === 'catalog' && (
-          <CourseCatalog initialFormatFilter={catalogFormatFilter} />
-        )}
-        {currentView === 'practice' && <PracticePage />}
-        {currentView === 'course-details' && (
-          <CourseDetailsPage courseId={selectedCourseId || 'text-html'} />
-        )}
-        {currentView === 'video-player' && <VideoPlayerView />}
-        {currentView === 'text-reader' && <TextReaderView />}
-        {currentView === 'login' && <LoginPage />}
-        {currentView === 'user-dashboard' && (
-          isAuthenticated ? <UserDashboard /> : <HomePage onOpenAuth={handleOpenLogin} />
-        )}
-        {currentView === 'certificates' && <CourseCertificatesPage />}
-        {currentView === 'course-certificates' && <CourseCertificatesPage />}
-        {currentView === 'certificate-verify' && <CertificateVerifyPage />}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentView}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {currentView === 'home' && <HomePage onOpenAuth={handleOpenLogin} />}
+            {currentView === 'catalog' && (
+              <CourseCatalog initialFormatFilter={catalogFormatFilter} />
+            )}
+            {currentView === 'practice' && <PracticePage />}
+            {currentView === 'course-details' && (
+              <CourseDetailsPage courseId={selectedCourseId || 'text-html'} />
+            )}
+            {currentView === 'video-player' && <VideoPlayerView />}
+            {currentView === 'text-reader' && <TextReaderView />}
+            {currentView === 'login' && <LoginPage />}
+            {currentView === 'user-dashboard' && (
+              isAuthenticated ? <UserDashboard /> : <HomePage onOpenAuth={handleOpenLogin} />
+            )}
+            {currentView === 'certificates' && <CourseCertificatesPage />}
+            {currentView === 'course-certificates' && <CourseCertificatesPage />}
+            {currentView === 'certificate-verify' && <CertificateVerifyPage />}
 
-        {/* 7 Dedicated Full-Screen Resource Pages */}
-        {currentView === 'resume-builder' && <ResumeBuilderPage />}
-        {currentView === 'learn-hub' && <LearnHubPage />}
-        {currentView === 'leaderboard' && <LeaderboardPage />}
-        {currentView === 'referral' && <ReferralPage />}
-        {currentView === 'rewards' && <RewardsPage />}
-        {currentView === 'success-stories' && <SuccessStoriesPage />}
-        {currentView === 'community-hub' && <CommunityHubPage />}
+            {/* 7 Dedicated Full-Screen Resource Pages */}
+            {currentView === 'resume-builder' && <ResumeBuilderPage />}
+            {currentView === 'learn-hub' && <LearnHubPage />}
+            {currentView === 'leaderboard' && <LeaderboardPage />}
+            {currentView === 'referral' && <ReferralPage />}
+            {currentView === 'rewards' && <RewardsPage />}
+            {currentView === 'success-stories' && <SuccessStoriesPage />}
+            {currentView === 'community-hub' && <CommunityHubPage />}
 
-        {/* Legal & Compliance Pages (Cashfree Payments & Refund Policy) */}
-        {currentView === 'privacy-policy' && <PrivacyPolicyPage />}
-        {currentView === 'terms' && <TermsPage />}
-        {currentView === 'refund-policy' && <RefundPolicyPage />}
+            {/* Legal & Compliance Pages (Cashfree Payments & Refund Policy) */}
+            {currentView === 'privacy-policy' && <PrivacyPolicyPage />}
+            {currentView === 'terms' && <TermsPage />}
+            {currentView === 'refund-policy' && <RefundPolicyPage />}
 
-        {/* Dedicated About Us Page */}
-        {currentView === 'about' && <AboutPage />}
+            {/* Dedicated About Us Page */}
+            {currentView === 'about' && <AboutPage />}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* Global Command Palette (Ctrl+K) */}

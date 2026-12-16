@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
+import { CourseFinalTestModal } from '../certificate/CourseFinalTestModal';
 import { getTextCourse, TextCourseFull, TextLessonFull } from '../../data/textCourseLoader';
 import { MarkdownRenderer } from '../common/MarkdownRenderer';
 import { CodePlayground } from '../playground/CodePlayground';
@@ -37,8 +38,11 @@ export const TextReaderView: React.FC = () => {
     getCourseProgress,
     isBookmarked,
     toggleBookmark,
-    addXP
+    addXP,
+    passedCourseTests,
   } = usePlatform();
+
+  const [isFinalTestOpen, setIsFinalTestOpen] = useState(false);
 
   // Find course metadata from catalog
   const courseMeta = useMemo(() => {
@@ -223,7 +227,15 @@ export const TextReaderView: React.FC = () => {
           {/* Mark Complete */}
           {currentLesson && (
             <button
-              onClick={() => toggleLessonComplete(courseMeta.id, currentLesson.id)}
+              onClick={() => {
+                const alreadyDone = isLessonCompleted(courseMeta.id, currentLesson.id);
+                const doneCount = (completedLessons[courseMeta.id] || []).length;
+                const total = courseData?.fullLessons.length || courseMeta.lessonsCount || 1;
+                toggleLessonComplete(courseMeta.id, currentLesson.id);
+                if (!alreadyDone && doneCount + 1 >= total) {
+                  setTimeout(() => setIsFinalTestOpen(true), 250);
+                }
+              }}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 isDone
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
@@ -235,24 +247,30 @@ export const TextReaderView: React.FC = () => {
             </button>
           )}
 
-          {/* Claim Certificate Button when 100% completed */}
+          {/* Final Test / Claim Certificate Button when 100% completed */}
           {progress >= 100 && (
             <button
-              onClick={() => setCurrentView('certificates')}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-all animate-pulse"
-              title="You completed 100% of this course! View your official certificate."
+              onClick={() => {
+                if (passedCourseTests[courseMeta.id]) {
+                  setCurrentView('certificates');
+                } else {
+                  setIsFinalTestOpen(true);
+                }
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FB4400] hover:bg-[#E03D00] text-xs font-bold text-white shadow-md shadow-orange-500/20 transition-all animate-pulse cursor-pointer"
+              title="Complete the 30-question test (60% pass) to claim your free certificate."
             >
               <Award size={14} />
-              <span>Claim Certificate</span>
+              <span>{passedCourseTests[courseMeta.id] ? 'Claim Certificate' : 'Take 30-Question Final Test'}</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Main Workspace: Left Sidebar + Center Reading Column */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left: Syllabus Sidebar */}
-        <aside className="w-80 lg:w-96 border-r border-slate-200 bg-slate-50/70 flex flex-col shrink-0 hidden md:flex h-[calc(100vh-7.5rem)]">
+      <div className="flex-1 flex items-start">
+        {/* Left: Sticky Full-Height Syllabus Sidebar */}
+        <aside className="w-80 lg:w-96 border-r border-slate-200 bg-slate-50/90 flex-col shrink-0 hidden md:flex sticky top-[7.5rem] h-[calc(100vh-7.5rem)] self-start">
           {/* Course Card Header */}
           <div className="p-4 border-b border-slate-200 bg-white">
             <div className="flex items-center gap-3 mb-2">
@@ -339,10 +357,10 @@ export const TextReaderView: React.FC = () => {
           </div>
         </aside>
 
-        {/* Center: Markdown Document Reading Pane */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-8 lg:p-12 max-w-4xl mx-auto">
+        {/* Center: Full-Width Markdown Document Reading Pane */}
+        <main className="flex-1 min-w-0 bg-white px-5 sm:px-10 lg:px-14 py-6 sm:py-10">
           {currentLesson ? (
-            <article className={`space-y-6 ${fontSize === 'sm' ? 'text-sm' : fontSize === 'lg' ? 'text-lg' : 'text-base'}`}>
+            <article className={`w-full space-y-6 ${fontSize === 'sm' ? 'text-sm' : fontSize === 'lg' ? 'text-lg' : 'text-base'}`}>
               {/* Lesson Top Badge */}
               <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
@@ -355,8 +373,8 @@ export const TextReaderView: React.FC = () => {
                 </span>
               </div>
 
-              {/* Rendered Markdown Body in Pure Light Theme */}
-              <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-sm text-slate-900">
+              {/* Rendered Markdown Body in Full-Width Clean Layout */}
+              <div className="w-full text-slate-900">
                 <MarkdownRenderer
                   content={currentLesson.content}
                   onRunCode={handleRunCodeFromLesson}
@@ -421,6 +439,16 @@ export const TextReaderView: React.FC = () => {
             <CodePlayground initialCode={sandboxCode || undefined} isEmbedded={true} />
           </div>
         </div>
+      )}
+      {courseMeta && (
+        <CourseFinalTestModal
+          isOpen={isFinalTestOpen}
+          onClose={() => setIsFinalTestOpen(false)}
+          courseId={courseMeta.id}
+          courseTitle={courseMeta.title}
+          certificateFee={0}
+          initialMode="test"
+        />
       )}
     </div>
   );

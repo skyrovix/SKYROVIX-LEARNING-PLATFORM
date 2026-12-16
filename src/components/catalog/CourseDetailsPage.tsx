@@ -33,6 +33,7 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({ courseId, 
     videoCourses,
     textCourses,
     enrolledCourses,
+    isAuthenticated,
     enrollInCourse,
     navigateToVideoCourse,
     navigateToTextCourse,
@@ -89,26 +90,17 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({ courseId, 
   ];
 
   const handleStartOrEnroll = () => {
-    if (isEnrolled) {
-      if (isVideo) {
-        navigateToVideoCourse(courseId);
-      } else {
-        navigateToTextCourse(textCourse?.slug || courseId);
+    const activeCourse = isVideo ? videoCourse : textCourse;
+    if (!isAuthenticated || !isEnrolled) {
+      if (activeCourse) {
+        openEnrollModal(activeCourse);
       }
+      return;
+    }
+    if (isVideo) {
+      navigateToVideoCourse(courseId);
     } else {
-      const isFree = isVideo ? (videoCourse?.isFree ?? false) : true;
-      if (isFree) {
-        enrollInCourse(courseId);
-        if (isVideo) {
-          navigateToVideoCourse(courseId);
-        } else {
-          navigateToTextCourse(textCourse?.slug || courseId);
-        }
-      } else {
-        if (videoCourse) {
-          openEnrollModal(videoCourse);
-        }
-      }
+      navigateToTextCourse(textCourse?.slug || courseId);
     }
   };
 
@@ -342,8 +334,11 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({ courseId, 
                                 )}
                                 <div
                                   onClick={() => {
-                                    enrollInCourse(courseId);
-                                    navigateToVideoCourse(courseId, lesson.id);
+                                    if (isAuthenticated && isEnrolled) {
+                                      navigateToVideoCourse(courseId, lesson.id);
+                                    } else if (videoCourse) {
+                                      openEnrollModal(videoCourse);
+                                    }
                                   }}
                                   className="p-3.5 pl-6 flex items-center justify-between hover:bg-orange-50/50 cursor-pointer transition-colors group"
                                 >
@@ -370,8 +365,11 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({ courseId, 
                   <div
                     key={l.id}
                     onClick={() => {
-                      enrollInCourse(courseId);
-                      navigateToTextCourse(textCourse.slug, l.id);
+                      if (isAuthenticated && isEnrolled) {
+                        navigateToTextCourse(textCourse.slug, l.id);
+                      } else {
+                        openEnrollModal(textCourse);
+                      }
                     }}
                     className="p-3.5 px-5 flex items-center justify-between hover:bg-orange-50/50 cursor-pointer transition-colors group"
                   >

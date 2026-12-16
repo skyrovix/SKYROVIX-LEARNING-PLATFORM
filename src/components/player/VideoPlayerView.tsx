@@ -1,5 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
+import { getVideoCertificateFee } from '../../data/videoCoursesData';
+import { CourseFinalTestModal } from '../certificate/CourseFinalTestModal';
 import { isYouTubeUrl, toYouTubeEmbedUrl } from '../../utils/youtube';
 import {
   Play,
@@ -20,7 +22,8 @@ import {
   Sparkles,
   Layers,
   Award,
-  Video
+  Video,
+  Lock
 } from 'lucide-react';
 
 export const VideoPlayerView: React.FC = () => {
@@ -39,8 +42,16 @@ export const VideoPlayerView: React.FC = () => {
     deleteNote,
     isBookmarked,
     toggleBookmark,
-    addXP
+    addXP,
+    passedCourseTests,
+    paidCourseCertificates,
+    enrolledCourses,
+    openEnrollModal,
+    showGlobalToast,
   } = usePlatform();
+
+  const [isFinalTestOpen, setIsFinalTestOpen] = useState(false);
+  const [watchedSeconds, setWatchedSeconds] = useState(0);
 
   // Find the selected course
   const currentCourse = useMemo(() => {
@@ -89,9 +100,55 @@ export const VideoPlayerView: React.FC = () => {
     ? notes.filter(n => n.courseId === currentCourse.id && n.lessonId === activeLesson?.id)
     : [];
 
+  const isEnrolledInCourse = Boolean(currentCourse && (currentCourse.isFree || enrolledCourses.includes(currentCourse.id)));
+  const lessonDurationSec = Math.max(60, activeLesson?.durationSeconds || 1800);
+  const requiredWatchSec = Math.ceil(lessonDurationSec * 0.5);
+  const watchPct = Math.min(100, Math.round((watchedSeconds / lessonDurationSec) * 100));
+  const hasWatchedHalf = watchedSeconds >= requiredWatchSec;
+
+  useEffect(() => {
+    if (!currentCourse || !activeLesson) {
+      setWatchedSeconds(0);
+      return;
+    }
+    const storageKey = `skyrovix_watch_${currentCourse.id}_${activeLesson.id}`;
+    const saved = Number(localStorage.getItem(storageKey) || 0);
+    setWatchedSeconds(Number.isFinite(saved) ? saved : 0);
+
+    if (!isEnrolledInCourse) return;
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setWatchedSeconds((prev) => {
+          const next = prev + 1;
+          localStorage.setItem(storageKey, String(next));
+          return next;
+        });
+      }
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [currentCourse?.id, activeLesson?.id, isEnrolledInCourse]);
+
+  const certFee = getVideoCertificateFee(currentCourse);
+  const testPassed = Boolean(currentCourse && passedCourseTests[currentCourse.id]);
+  const certPaid = Boolean(currentCourse && paidCourseCertificates[currentCourse.id]) || certFee === 0;
+
   const handleToggleComplete = () => {
-    if (activeLesson) {
-      toggleLessonComplete(currentCourse.id, activeLesson.id);
+    if (!activeLesson || !currentCourse) return;
+    if (!isEnrolledInCourse) {
+      openEnrollModal(currentCourse);
+      return;
+    }
+    const alreadyDone = isLessonCompleted(currentCourse.id, activeLesson.id);
+    if (!alreadyDone && !hasWatchedHalf) {
+      showGlobalToast(`Watch at least 50% of the video (${watchPct}% watched) before marking complete.`);
+      return;
+    }
+    const doneList = completedLessons[currentCourse.id] || [];
+    toggleLessonComplete(currentCourse.id, activeLesson.id);
+    if (!alreadyDone && doneList.length + 1 >= currentCourse.totalLectures) {
+      setTimeout(() => setIsFinalTestOpen(true), 250);
     }
   };
 
@@ -176,17 +233,41 @@ export const VideoPlayerView: React.FC = () => {
             <Bookmark size={15} className={isBm ? 'fill-amber-500 text-amber-500' : ''} />
           </button>
 
-          {/* Mark Complete */}
+          {/* Mark Complete (Requires >= 50% Watch Time) */}
           <button
             onClick={handleToggleComplete}
+            disabled={!isEnrolledInCourse || (!isDone && !hasWatchedHalf)}
+            title={
+              !isEnrolledInCourse
+                ? 'Enroll & pay to unlock this course'
+                : !isDone && !hasWatchedHalf
+                ? `Watch at least 50% of this lecture (${watchPct}% watched)`
+                : 'Mark lesson as complete'
+            }
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
               isDone
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-                : 'bg-[#FB4400] hover:bg-[#E03D00] text-white shadow-md shadow-orange-500/20 active:scale-95'
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 cursor-pointer'
+                : !isEnrolledInCourse || !hasWatchedHalf
+                ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
+                : 'bg-[#FB4400] hover:bg-[#E03D00] text-white shadow-md shadow-orange-500/20 active:scale-95 cursor-pointer'
             }`}
           >
-            <CheckCircle size={14} className={isDone ? 'fill-emerald-500 text-white' : ''} />
-            <span>{isDone ? 'Completed (+100 XP)' : 'Mark as Complete'}</span>
+            {isDone ? (
+              <CheckCircle size={14} className="fill-emerald-500 text-white" />
+            ) : !hasWatchedHalf ? (
+              <Clock size={14} className="text-amber-500" />
+            ) : (
+              <CheckCircle size={14} />
+            )}
+            <span>
+              {isDone
+                ? 'Completed (+100 XP)'
+                : !isEnrolledInCourse
+                ? 'Enroll to Unlock'
+                : !hasWatchedHalf
+                ? `Watch 50% (${watchPct}%)`
+                : 'Mark as Complete'}
+            </span>
           </button>
 
           {/* Next Lesson */}
@@ -200,27 +281,61 @@ export const VideoPlayerView: React.FC = () => {
             </button>
           )}
 
-          {/* Claim Certificate Button when 100% completed */}
+          {/* Final Test / Claim Certificate Button when 100% completed */}
           {courseProgress >= 100 && (
             <button
-              onClick={() => setCurrentView('certificates')}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-all animate-pulse"
-              title="You completed 100% of this course! View your official certificate."
+              onClick={() => {
+                if (testPassed && certPaid) {
+                  setCurrentView('certificates');
+                } else {
+                  setIsFinalTestOpen(true);
+                }
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-all animate-pulse cursor-pointer"
+              title="You completed 100% of this course!"
             >
               <Award size={14} />
-              <span>Claim Certificate</span>
+              <span>
+                {!testPassed
+                  ? 'Take 30-Question Final Test'
+                  : !certPaid
+                  ? `Pay ₹${certFee} & Claim Certificate`
+                  : 'Claim Certificate'}
+              </span>
             </button>
           )}
         </div>
       </div>
 
       {/* Main Workspace: Player on Left, Curriculum on Right */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row lg:items-start">
         {/* Left: Video Player and Tabs */}
         <div className="flex-1 flex flex-col overflow-y-auto">
-          {/* Video Container (Cinematic dark theater frame) */}
+          {/* Video Container (Cinematic dark theater frame + Pay-First Gate) */}
           <div className="w-full bg-slate-950 aspect-video max-h-[65vh] flex items-center justify-center relative shadow-xl">
-            {isYouTubeUrl(activeLesson.videoUrl) ? (
+            {!isEnrolledInCourse ? (
+              <div className="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center text-white space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-[#FB4400] text-white flex items-center justify-center shadow-lg">
+                  <Lock size={28} />
+                </div>
+                <div className="max-w-md space-y-1.5">
+                  <span className="inline-block px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-[11px] font-bold uppercase tracking-wider">
+                    {currentCourse.videoFormatType === 'theoretical' ? 'Theoretical Video Course' : 'Practical Video Course'}
+                  </span>
+                  <h3 className="text-lg sm:text-2xl font-black">{currentCourse.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-300">
+                    Enroll &amp; pay <strong>{currentCourse.price || '₹49'}</strong> first to unlock full video access, take the 20-question final test (60% pass), and earn your MSME-verified certificate.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openEnrollModal(currentCourse)}
+                  className="px-6 py-3 rounded-2xl bg-[#FB4400] hover:bg-[#E03D00] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-orange-500/25 flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Pay {currentCourse.price || '₹49'} &amp; Start Course</span>
+                </button>
+              </div>
+            ) : isYouTubeUrl(activeLesson.videoUrl) ? (
               <iframe
                 src={`${toYouTubeEmbedUrl(activeLesson.videoUrl)}?autoplay=0&rel=0&modestbranding=1`}
                 title={activeLesson.title}
@@ -374,7 +489,7 @@ export const VideoPlayerView: React.FC = () => {
                     Curriculum &amp; Engineering Team
                   </h3>
                   <div className="p-5 rounded-2xl bg-white border border-slate-200 flex items-start gap-4 shadow-2xs">
-                    <div className="w-13 h-13 rounded-2xl bg-white border border-slate-200/90 p-1.5 flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
+                    <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200/90 p-2 flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
                       <img
                         src={currentCourse.instructor.avatar}
                         alt={currentCourse.instructor.name}
@@ -618,7 +733,7 @@ export const VideoPlayerView: React.FC = () => {
         </div>
 
         {/* Right: Course Curriculum Accordion Sidebar */}
-        <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col h-auto lg:h-[calc(100vh-7.5rem)]">
+        <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-200 bg-white flex flex-col h-auto lg:sticky lg:top-[7.5rem] lg:h-[calc(100vh-7.5rem)] lg:self-start">
           {/* Header */}
           <div className="p-4 border-b border-slate-200 bg-slate-50">
             <div className="flex items-center justify-between mb-2">
@@ -692,6 +807,18 @@ export const VideoPlayerView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {currentCourse && (
+        <CourseFinalTestModal
+          isOpen={isFinalTestOpen}
+          onClose={() => setIsFinalTestOpen(false)}
+          courseId={currentCourse.id}
+          courseTitle={currentCourse.title}
+          certificateFee={certFee}
+          videoFormatType={currentCourse.videoFormatType || 'practical'}
+          initialMode={testPassed && !certPaid ? 'payment' : 'test'}
+        />
+      )}
     </div>
   );
 };

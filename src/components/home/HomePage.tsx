@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
 import { brandImages, developerAvatars, getCourseThumbnail, courseThumbnails, flagshipBanners, getCourseBanner } from '../../assets/brandImages';
 import { ModernCourseCard } from '../common/ModernCourseCard';
+import { StudentCampusesSection } from './StudentCampusesSection';
+import { Reveal, Stagger } from '../common/Motion';
 import {
   Sparkles,
   ArrowRight,
@@ -50,6 +52,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
     videoCourses,
     textCourses,
     enrolledCourses,
+    isAuthenticated,
+    enrollInCourse,
+    getCourseProgress,
     openEnrollModal,
     setCurrentView,
     navigateToVideoCourse,
@@ -58,7 +63,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
   } = usePlatform();
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [homeVideoTypeFilter, setHomeVideoTypeFilter] = useState<'all' | 'practical' | 'theoretical'>('all');
   const carouselRef = useRef<HTMLDivElement>(null);
+  const textCarouselRef = useRef<HTMLDivElement>(null);
+
+  const scrollTextCarousel = (direction: 'left' | 'right') => {
+    if (textCarouselRef.current) {
+      const scrollAmount = direction === 'left' ? -380 : 380;
+      textCarouselRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  };
 
   const scrollCarousel = (direction: 'left' | 'right') => {
     if (carouselRef.current) {
@@ -67,9 +81,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
     }
   };
 
-  // Top featured courses (3 video, 3 text)
-  const featuredVideo = videoCourses.slice(0, 3);
-  const featuredText = textCourses.slice(0, 3);
+  // Top featured courses (filtered by Practical vs Theoretical)
+  const featuredVideo = videoCourses
+    .filter(c => homeVideoTypeFilter === 'all' || (c.videoFormatType || 'practical') === homeVideoTypeFilter)
+    .slice(0, 6);
 
   // Exact 11 Official Language & Technology Logos Requested
   const languageCategories = [
@@ -684,10 +699,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
         </div>
       </section>
 
-      {/* 2. WHY CHOOSE SKYROVIX (EXACT REFERENCE DESIGN - ON WHITE BACKGROUND) */}
-      <section className="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-100">
+      {/* 2. WHY CHOOSE SKYROVIX (SIGNATURE PASTEL CORNER + GRADIENT ICON BADGE STYLE) */}
+      <section className="bg-[#FAF8F5] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] py-16 sm:py-22 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70">
         <div className="max-w-7xl mx-auto space-y-10">
-        <div className="text-center space-y-3 max-w-2xl mx-auto">
+        <Reveal className="text-center space-y-3 max-w-2xl mx-auto">
           {/* Pill with lines */}
           <div className="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-widest text-[#FB4400]">
             <span className="w-8 h-px bg-orange-300"></span>
@@ -699,119 +714,94 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
             Your Complete Learning Ecosystem
           </h2>
 
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 font-medium">
             More than just courses — a complete platform to learn, practice and grow.
           </p>
-        </div>
+        </Reveal>
 
         {/* 4 Feature Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Card 1: Video Courses */}
-          <div
-            onClick={() => setCurrentView('catalog')}
-            className="cursor-pointer p-6 rounded-3xl bg-white border border-slate-200/80 hover:border-orange-200 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-          >
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 text-[#FB4400] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Video size={22} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">
-                  Video Courses
-                </h3>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Learn with high-quality video lessons taught by senior architects.
-                </p>
-              </div>
-            </div>
-            <div className="pt-6 flex justify-end">
-              <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-[#FB4400] text-slate-400 group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
-                <ArrowRight size={14} />
-              </div>
-            </div>
-          </div>
+        <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6" staggerDelay={0.07}>
+          {[
+            {
+              title: 'Video Courses',
+              desc: 'Learn with high-quality video lessons taught by senior architects.',
+              icon: Video,
+              iconBg: 'from-sky-400 to-blue-600 shadow-blue-500/25',
+              cornerTint: 'bg-sky-50/90',
+              ctaText: 'Explore Videos',
+              ctaColor: 'text-sky-600',
+              onClick: () => setCurrentView('catalog'),
+            },
+            {
+              title: 'Text Courses',
+              desc: 'Read structured tutorials and guides with syntax-highlighted code.',
+              icon: BookOpen,
+              iconBg: 'from-rose-400 to-[#FB4400] shadow-rose-500/25',
+              cornerTint: 'bg-rose-50/90',
+              ctaText: 'Browse Guides',
+              ctaColor: 'text-[#FB4400]',
+              onClick: () => setCurrentView('catalog'),
+            },
+            {
+              title: 'Track Progress',
+              desc: 'Monitor your learning journey with analytics, streaks and XP.',
+              icon: TrendingUp,
+              iconBg: 'from-emerald-400 to-teal-600 shadow-emerald-500/25',
+              cornerTint: 'bg-emerald-50/90',
+              ctaText: 'View Progress',
+              ctaColor: 'text-emerald-600',
+              onClick: () => setCurrentView('user-dashboard'),
+            },
+            {
+              title: 'Get Certificate',
+              desc: 'Earn verified certificates recognized across global engineering teams.',
+              icon: Trophy,
+              iconBg: 'from-[#FB4400] to-orange-500 shadow-orange-500/25',
+              cornerTint: 'bg-orange-50/90',
+              ctaText: 'Verify Now',
+              ctaColor: 'text-[#FB4400]',
+              onClick: () => setCurrentView('certificate-verify'),
+            },
+          ].map((card) => (
+            <div
+              key={card.title}
+              onClick={card.onClick}
+              className="group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+            >
+              {/* Top-Right Pastel Quarter-Circle Corner */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute -top-10 -right-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full ${card.cornerTint} transition-transform duration-500 group-hover:scale-110`}
+              />
 
-          {/* Card 2: Text Courses */}
-          <div
-            onClick={() => setCurrentView('catalog')}
-            className="cursor-pointer p-6 rounded-3xl bg-white border border-slate-200/80 hover:border-orange-200 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-          >
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <BookOpen size={22} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">
-                  Text Courses
+              <div className="relative z-10">
+                <div className={`grid w-12 h-12 place-items-center rounded-xl bg-gradient-to-br ${card.iconBg} text-white shadow-md transition-transform duration-300 group-hover:scale-105`}>
+                  <card.icon size={22} />
+                </div>
+                <h3 className="mt-5 font-bold text-slate-900 transition-colors duration-300 group-hover:text-[#FB4400] text-base">
+                  {card.title}
                 </h3>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Read structured tutorials and guides with syntax-highlighted code.
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+                  {card.desc}
                 </p>
               </div>
-            </div>
-            <div className="pt-6 flex justify-end">
-              <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-[#FB4400] text-slate-400 group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
-                <ArrowRight size={14} />
-              </div>
-            </div>
-          </div>
 
-          {/* Card 3: Track Progress */}
-          <div
-            onClick={() => setCurrentView('user-dashboard')}
-            className="cursor-pointer p-6 rounded-3xl bg-white border border-slate-200/80 hover:border-orange-200 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-          >
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <TrendingUp size={22} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">
-                  Track Progress
-                </h3>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Monitor your learning journey with analytics, streaks and XP.
-                </p>
+              <div className={`relative z-10 mt-5 inline-flex items-center gap-1.5 text-xs font-bold ${card.ctaColor}`}>
+                <span>{card.ctaText}</span>
+                <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
               </div>
             </div>
-            <div className="pt-6 flex justify-end">
-              <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-[#FB4400] text-slate-400 group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
-                <ArrowRight size={14} />
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Get Certificate */}
-          <div
-            onClick={() => setCurrentView('certificate-verify')}
-            className="cursor-pointer p-6 rounded-3xl bg-white border border-slate-200/80 hover:border-orange-200 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-          >
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-orange-100/70 border border-orange-200 text-[#FB4400] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Trophy size={22} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">
-                  Get Certificate
-                </h3>
-                <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Earn verified certificates recognized across global engineering teams.
-                </p>
-              </div>
-            </div>
-            <div className="pt-6 flex justify-end">
-              <div className="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-[#FB4400] text-slate-400 group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
-                <ArrowRight size={14} />
-              </div>
-            </div>
-          </div>
-        </div>
+          ))}
+        </Stagger>
       </div>
     </section>
 
+      {/* 3. STUDENTS FROM CAMPUSES ACROSS INDIA */}
+      <StudentCampusesSection />
+
       {/* 5. FEATURED VIDEO MASTERCLASSES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 space-y-8">
+        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
             <span className="text-xs font-bold text-[#FB4400] uppercase tracking-wider">
               Industry Masterclasses
@@ -819,26 +809,55 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
               Featured Video Courses
             </h2>
+            <p className="text-xs text-slate-500 font-medium">
+              Practical project-building tracks &amp; Theoretical concept masterclasses
+            </p>
           </div>
-          <button
-            onClick={() => setCurrentView('catalog')}
-            className="cursor-pointer text-xs font-bold text-[#FB4400] hover:text-[#E03D00] flex items-center gap-1 transition-colors"
-          >
-            <span>View All Video Courses</span>
-            <ArrowRight size={13} />
-          </button>
-        </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200/80 shadow-2xs">
+              {(['all', 'practical', 'theoretical'] as const).map(vt => (
+                <button
+                  key={vt}
+                  type="button"
+                  onClick={() => setHomeVideoTypeFilter(vt)}
+                  className={`cursor-pointer px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                    homeVideoTypeFilter === vt
+                      ? vt === 'theoretical'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : vt === 'practical'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-[#FB4400] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {vt === 'all' ? 'All' : vt === 'practical' ? 'Practical Video' : 'Theoretical Video'}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => setCurrentView('catalog')}
+              className="cursor-pointer text-xs font-bold text-[#FB4400] hover:text-[#E03D00] flex items-center gap-1 transition-colors"
+            >
+              <span>View All Video Courses</span>
+              <ArrowRight size={13} />
+            </button>
+          </div>
+        </Reveal>
 
         {featuredVideo.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-2xs">
             <Video size={26} className="mx-auto mb-2 text-[#FB4400]" />
-            <h3 className="text-base font-bold text-slate-900">New Video Masterclasses Coming Soon</h3>
+            <h3 className="text-base font-bold text-slate-900">
+              {homeVideoTypeFilter === 'all'
+                ? 'New Video Masterclasses Coming Soon'
+                : `No ${homeVideoTypeFilter === 'practical' ? 'Practical' : 'Theoretical'} Video Courses Published Yet`}
+            </h3>
             <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
               Video courses published by our curriculum team will automatically appear here. Meanwhile, jump into our free documentation &amp; code playground tracks!
             </p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6" staggerDelay={0.07}>
           {featuredVideo.map(course => {
             const banner = course.thumbnail || getCourseBanner(course.id);
             const isFullStack = course.id === 'vid-fullstack-dev';
@@ -854,6 +873,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                 description={course.subtitle || course.description}
                 banner={banner}
                 category={course.category}
+                videoFormatType={course.videoFormatType || 'practical'}
                 lessonsCount={`${course.totalLectures} Lessons`}
                 duration={course.totalDuration}
                 level={course.level}
@@ -874,13 +894,105 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
               />
             );
           })}
-        </div>
+        </Stagger>
         )}
       </section>
 
+      {/* 5B. FREE INTERACTIVE TEXT-BASED COURSES (MANUAL SINGLE-ROW HORIZONTAL SCROLL) */}
+      {textCourses.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-6">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
+                100% Free Documentation &amp; Coding Tracks
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+                Interactive Text-Based Courses ({textCourses.length})
+              </h2>
+              <p className="text-xs text-slate-500 font-medium">
+                Scroll horizontally to explore all {textCourses.length} tracks — learn at your own pace with free MSME-verified certificates.
+              </p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => scrollTextCarousel('left')}
+                  aria-label="Scroll courses left"
+                  className="cursor-pointer w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-[#FB4400] hover:text-[#FB4400] text-slate-700 flex items-center justify-center shadow-2xs transition-colors"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollTextCarousel('right')}
+                  aria-label="Scroll courses right"
+                  className="cursor-pointer w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-[#FB4400] hover:text-[#FB4400] text-slate-700 flex items-center justify-center shadow-2xs transition-colors"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+              <button
+                onClick={() => setCurrentView('catalog')}
+                className="cursor-pointer text-xs font-bold text-[#FB4400] hover:text-[#E03D00] flex items-center gap-1 transition-colors ml-1"
+              >
+                <span>Open Full Catalog</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </Reveal>
+
+          <div
+            ref={textCarouselRef}
+            className="flex items-stretch gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth no-scrollbar"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {textCourses.map(course => {
+              const isEnrolled = enrolledCourses.includes(course.id);
+              const progress = isEnrolled ? getCourseProgress(course.id, course.lessonsCount) : 0;
+              const banner = getCourseBanner(course.slug || course.id);
+
+              return (
+                <div
+                  key={course.id}
+                  className="shrink-0 w-[295px] sm:w-[340px] lg:w-[365px] snap-start flex"
+                >
+                  <div className="w-full flex flex-col">
+                    <ModernCourseCard
+                      id={course.id}
+                      title={course.title}
+                      description={course.shortDesc}
+                      banner={banner}
+                      category={course.category}
+                      lessonsCount={`${course.lessonsCount} Chapters`}
+                      duration={`~${course.estimatedHours}`}
+                      level={course.level}
+                      badge={course.isFree === false ? (course.badge || course.price || 'PRO') : '100% FREE'}
+                      price={course.isFree === false && course.price ? course.price : 'Free'}
+                      isFree={course.isFree !== false}
+                      isEnrolled={isEnrolled}
+                      progress={progress}
+                      actionText={isEnrolled ? 'Continue' : course.isFree === false && course.price ? `Enroll ${course.price}` : 'Start Free'}
+                      onClickCard={() => navigateToCourseDetails(course.id)}
+                      onAction={() => {
+                        if (isAuthenticated && isEnrolled) {
+                          navigateToTextCourse(course.slug);
+                        } else {
+                          openEnrollModal(course);
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* 6. POPULAR LEARNING PATHS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-8">
-        <div className="text-center space-y-2 max-w-2xl mx-auto">
+        <Reveal className="text-center space-y-2 max-w-2xl mx-auto">
           <span className="text-xs font-bold text-[#FB4400] uppercase tracking-wider">
             Career Roadmaps
           </span>
@@ -890,97 +1002,141 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
           <p className="text-xs text-slate-600">
             Step-by-step curricula to take you from beginner to production-ready software engineer.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {learningPaths.map(path => (
-            <div
-              key={path.title}
-              onClick={() => navigateToVideoCourse(path.actionCourseId)}
-              className="cursor-pointer p-6 rounded-3xl bg-white border border-slate-200/90 hover:border-orange-200 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-100 text-[#FB4400]">
-                    {path.tag}
-                  </span>
-                  <span className="text-xs text-slate-500 font-semibold">{path.hours}</span>
+        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6" staggerDelay={0.08}>
+          {learningPaths.map((path, idx) => {
+            const pathThemes = [
+              {
+                iconBg: 'from-[#FB4400] to-orange-500 shadow-orange-500/25',
+                cornerTint: 'bg-orange-50/90',
+                ctaColor: 'text-[#FB4400]',
+                tagBg: 'bg-orange-100 text-[#FB4400]',
+              },
+              {
+                iconBg: 'from-sky-400 to-blue-600 shadow-blue-500/25',
+                cornerTint: 'bg-sky-50/90',
+                ctaColor: 'text-sky-600',
+                tagBg: 'bg-sky-100 text-sky-700',
+              },
+              {
+                iconBg: 'from-violet-400 to-purple-600 shadow-purple-500/25',
+                cornerTint: 'bg-violet-50/90',
+                ctaColor: 'text-violet-600',
+                tagBg: 'bg-violet-100 text-violet-700',
+              },
+            ];
+            const theme = pathThemes[idx % pathThemes.length];
+            const PathIcon = path.icon;
+            return (
+              <div
+                key={path.title}
+                onClick={() => navigateToVideoCourse(path.actionCourseId)}
+                className="group relative flex flex-col justify-between h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+              >
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -top-10 -right-10 w-28 h-28 sm:w-32 sm:h-32 rounded-full ${theme.cornerTint} transition-transform duration-500 group-hover:scale-110`}
+                />
+
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className={`grid w-11 h-11 place-items-center rounded-xl bg-gradient-to-br ${theme.iconBg} text-white shadow-md transition-transform duration-300 group-hover:scale-105`}>
+                      <PathIcon size={20} />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${theme.tagBg}`}>
+                        {path.tag}
+                      </span>
+                      <span className="text-xs text-slate-500 font-semibold">{path.hours}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">
+                      {path.title}
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+                      {path.desc}
+                    </p>
+                  </div>
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">
-                  {path.title}
-                </h3>
-
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {path.desc}
-                </p>
+                <div className="relative z-10 pt-5 mt-5 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-500">{path.coursesCount} Courses Track</span>
+                  <span className={`font-bold ${theme.ctaColor} inline-flex items-center gap-1`}>
+                    <span>Explore Path</span>
+                    <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-1" />
+                  </span>
+                </div>
               </div>
-
-              <div className="pt-6 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-500">{path.coursesCount} Courses Track</span>
-                <span className="font-bold text-[#FB4400] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  Explore Path <ArrowRight size={13} />
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+            );
+          })}
+        </Stagger>
       </section>
 
       {/* 7. STUDENT REVIEWS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-8">
-        <div className="text-center space-y-2 max-w-2xl mx-auto">
+        <Reveal className="text-center space-y-2 max-w-2xl mx-auto">
           <span className="text-xs font-bold text-[#FB4400] uppercase tracking-wider">
             Student Outcomes
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
             Trusted by Top Engineers Worldwide
           </h2>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {testimonials.map(t => (
-            <div
-              key={t.name}
-              className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-4"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center gap-1 text-amber-400">
-                  {[...Array(t.rating)].map((_, i) => (
-                    <Star key={i} size={14} className="fill-amber-400" />
-                  ))}
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed italic">
-                  "{t.text}"
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-                <img
-                  src={t.avatar}
-                  alt={t.name}
-                  className="w-10 h-10 rounded-full object-cover border border-slate-200"
+        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6" staggerDelay={0.08}>
+          {testimonials.map((t, idx) => {
+            const cornerTints = ['bg-sky-50/90', 'bg-rose-50/90', 'bg-emerald-50/90'];
+            const tint = cornerTints[idx % cornerTints.length];
+            return (
+              <div
+                key={t.name}
+                className="group relative overflow-hidden p-6 sm:p-7 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4"
+              >
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full ${tint} transition-transform duration-500 group-hover:scale-110`}
                 />
-                <div>
-                  <div className="text-xs font-bold text-slate-900">{t.name}</div>
-                  <div className="text-[11px] text-slate-500">{t.role}</div>
+                <div className="relative z-10 space-y-3">
+                  <div className="flex items-center gap-1 text-amber-400">
+                    {[...Array(t.rating)].map((_, i) => (
+                      <Star key={i} size={14} className="fill-amber-400" />
+                    ))}
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic font-medium">
+                    "{t.text}"
+                  </p>
+                </div>
+
+                <div className="relative z-10 flex items-center gap-3 pt-4 border-t border-slate-100">
+                  <img
+                    src={t.avatar}
+                    alt={t.name}
+                    className="w-10 h-10 rounded-full object-cover border border-slate-200"
+                  />
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">{t.name}</div>
+                    <div className="text-[11px] text-slate-500">{t.role}</div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            );
+          })}
+        </Stagger>
       </section>
 
       {/* 8. FAQ ACCORDION */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 space-y-8">
-        <div className="text-center space-y-2">
+        <Reveal className="text-center space-y-2">
           <span className="text-xs font-bold text-[#FB4400] uppercase tracking-wider">
             Got Questions?
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
             Frequently Asked Questions
           </h2>
-        </div>
+        </Reveal>
 
         <div className="space-y-3">
           {faqs.map((faq, index) => {
@@ -988,7 +1144,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
             return (
               <div
                 key={faq.q}
-                className="border border-slate-200/80 rounded-2xl bg-white overflow-hidden shadow-2xs transition-colors"
+                className="border border-slate-200/80 hover:border-orange-200/90 rounded-2xl bg-white overflow-hidden shadow-xs hover:shadow-md transition-all"
               >
                 <button
                   onClick={() => setOpenFaqIndex(isOpen ? null : index)}
@@ -997,14 +1153,24 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                   <span>{faq.q}</span>
                   <ChevronDown
                     size={16}
-                    className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180 text-[#FB4400]' : ''}`}
+                    className={`text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-[#FB4400]' : ''}`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                    {faq.a}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                        {faq.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

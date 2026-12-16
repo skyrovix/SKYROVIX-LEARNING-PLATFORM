@@ -19,6 +19,7 @@ export interface ModernCourseCardProps {
   description: string;
   banner: string;
   category: string;
+  videoFormatType?: 'practical' | 'theoretical';
   categoryIcon?: LucideIcon;
   lessonsCount: string | number;
   duration: string;
@@ -40,6 +41,7 @@ export const ModernCourseCard: React.FC<ModernCourseCardProps> = ({
   description,
   banner,
   category,
+  videoFormatType,
   categoryIcon: CustomIcon,
   lessonsCount,
   duration,
@@ -121,7 +123,7 @@ export const ModernCourseCard: React.FC<ModernCourseCardProps> = ({
   return (
     <div
       onClick={onClickCard || onAction}
-      className="cursor-pointer rounded-3xl bg-white border border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between group select-none"
+      className="cursor-pointer rounded-2xl bg-white border border-slate-200/80 hover:border-[#FF5A36]/30 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between group select-none"
     >
       {/* 1. Full-Bleed 16:9 Media Banner */}
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-950">
@@ -172,12 +174,34 @@ export const ModernCourseCard: React.FC<ModernCourseCardProps> = ({
       </div>
 
       {/* 2. Card Content Anatomy */}
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-        <div className="space-y-2.5">
-          {/* Category Pill Badge with Icon */}
-          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold self-start ${catMeta.badgeClass}`}>
-            <IconComponent size={13} className={catMeta.iconClass} />
-            <span>{catMeta.label}</span>
+      <div className="relative overflow-hidden p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-10 -right-10 w-24 h-24 rounded-full bg-orange-50/80 transition-transform duration-500 group-hover:scale-115"
+        />
+        <div className="relative z-10 space-y-2.5">
+          {/* Category Pill Badge with Icon + Optional Video Format Type */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold self-start ${catMeta.badgeClass}`}>
+              <IconComponent size={13} className={catMeta.iconClass} />
+              <span>{catMeta.label}</span>
+            </div>
+            {videoFormatType && (
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider border ${
+                  videoFormatType === 'theoretical'
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    videoFormatType === 'theoretical' ? 'bg-indigo-500' : 'bg-emerald-500'
+                  }`}
+                />
+                {videoFormatType === 'theoretical' ? 'Theoretical' : 'Practical'}
+              </span>
+            )}
           </div>
 
           {/* Bold Course Title */}

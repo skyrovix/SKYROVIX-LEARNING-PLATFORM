@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Reveal, Stagger } from '../common/Motion';
 import { usePlatform } from '../../context/PlatformContext';
 import { brandImages } from '../../assets/brandImages';
 import {
@@ -135,13 +136,35 @@ export const AboutPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F0] via-[#FFF9F6] to-[#FFFDFB] border-b border-orange-100/70 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 text-slate-900">
-        {/* Decorative background glows */}
+      {/* 2. HERO SECTION (MATCHING INTERNSHIP ABOUT HERO) */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F0] via-white to-[#FFFDFB] border-b border-orange-100/70 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 text-slate-900">
+        {/* Multi-Layer Atmospheric Lighting */}
         <div className="absolute -top-12 right-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-orange-200/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-6 sm:left-12 w-64 sm:w-80 h-64 sm:h-80 bg-amber-200/35 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 sm:space-y-6">
+        {/* Radial Dot Matrix Grid */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none opacity-45"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(251, 68, 0, 0.28) 1.5px, transparent 1.5px)',
+            backgroundSize: '28px 28px',
+            maskImage: 'radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 80%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 80%)',
+          }}
+        />
+
+        {/* Concentric Orbit Rings */}
+        <div
+          aria-hidden="true"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none z-0"
+        >
+          <div className="w-[540px] h-[540px] sm:w-[780px] sm:h-[780px] rounded-full border border-[#FB4400]/10" />
+          <div className="absolute inset-[60px] sm:inset-[90px] rounded-full border border-dashed border-[#FB4400]/15" />
+          <div className="absolute inset-[130px] sm:inset-[180px] rounded-full border border-orange-300/15" />
+        </div>
+
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 sm:space-y-6">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
@@ -187,60 +210,67 @@ export const AboutPage: React.FC = () => {
             Connecting academic concepts with hands-on project implementation, mentor-guided milestone reviews, and verifiable career credentials.
           </motion.p>
 
-          {/* 4 Pillar Highlight Cards */}
+          {/* 4 Pillar Highlight Cards (Signature Pastel Corner + Gradient Icon Style) */}
           <motion.div
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="pt-4 sm:pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-left"
+            className="pt-4 sm:pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 text-left"
           >
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#FB4400]/40 transition-all group flex sm:flex-col items-center sm:items-start gap-3 sm:gap-0">
-              <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#FB4400] flex items-center justify-center shrink-0 sm:mb-3 group-hover:scale-105 transition-transform">
-                <Code2 size={20} />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900">Practical Skills</h3>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 leading-normal">
-                  Hands-on projects with modern tech stacks
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-300 transition-all group flex sm:flex-col items-center sm:items-start gap-3 sm:gap-0">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 sm:mb-3 group-hover:scale-105 transition-transform">
-                <Award size={20} />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900">Mentor Reviews</h3>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 leading-normal">
-                  Constructive feedback on every milestone
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-sky-300 transition-all group flex sm:flex-col items-center sm:items-start gap-3 sm:gap-0">
-              <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 sm:mb-3 group-hover:scale-105 transition-transform">
-                <Terminal size={20} />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900">Portfolio Ready</h3>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 leading-normal">
-                  Production code shipped to your GitHub
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-emerald-300 transition-all group flex sm:flex-col items-center sm:items-start gap-3 sm:gap-0">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 sm:mb-3 group-hover:scale-105 transition-transform">
-                <ShieldCheck size={20} />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-900">MSME Certified</h3>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 leading-normal">
-                  Tamper-proof verifiable QR credentials
-                </p>
-              </div>
-            </div>
+            {[
+              {
+                title: 'Practical Skills',
+                desc: 'Hands-on projects with modern tech stacks',
+                icon: Code2,
+                iconBg: 'from-[#FB4400] to-orange-500 shadow-orange-500/25',
+                cornerTint: 'bg-orange-50/90',
+              },
+              {
+                title: 'Mentor Reviews',
+                desc: 'Constructive feedback on every milestone',
+                icon: Award,
+                iconBg: 'from-amber-400 to-orange-500 shadow-amber-500/25',
+                cornerTint: 'bg-amber-50/90',
+              },
+              {
+                title: 'Portfolio Ready',
+                desc: 'Production code shipped to your GitHub',
+                icon: Terminal,
+                iconBg: 'from-sky-400 to-blue-600 shadow-blue-500/25',
+                cornerTint: 'bg-sky-50/90',
+              },
+              {
+                title: 'MSME Certified',
+                desc: 'Tamper-proof verifiable QR credentials',
+                icon: ShieldCheck,
+                iconBg: 'from-emerald-400 to-teal-600 shadow-emerald-500/25',
+                cornerTint: 'bg-emerald-50/90',
+              },
+            ].map((pillar) => {
+              const PillarIcon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="group relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex sm:flex-col items-center sm:items-start gap-3 sm:gap-0"
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-8 -right-8 w-20 h-20 rounded-full ${pillar.cornerTint} transition-transform duration-500 group-hover:scale-110`}
+                  />
+                  <div className={`relative z-10 w-10 h-10 rounded-xl bg-gradient-to-br ${pillar.iconBg} text-white shadow-md flex items-center justify-center shrink-0 sm:mb-3 group-hover:scale-105 transition-transform`}>
+                    <PillarIcon size={19} />
+                  </div>
+                  <div className="relative z-10">
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 leading-normal">
+                      {pillar.desc}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </motion.div>
         </div>
       </section>
@@ -361,9 +391,13 @@ export const AboutPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-1 sm:pt-2">
             {/* Vision Card */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-orange-200/90 p-5 sm:p-8 shadow-2xs flex flex-col justify-between space-y-4 hover:border-[#FB4400] hover:shadow-md transition-all">
-              <div className="space-y-2.5 sm:space-y-3">
-                <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-xl sm:rounded-2xl bg-orange-100 text-[#FB4400] flex items-center justify-center shrink-0">
+            <div className="group relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-4 hover:border-[#FB4400]/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-rose-50/90 transition-transform duration-500 group-hover:scale-110"
+              />
+              <div className="relative z-10 space-y-2.5 sm:space-y-3">
+                <div className="w-11 sm:w-12 h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-400 to-[#FB4400] text-white shadow-md shadow-rose-500/25 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <Compass size={22} />
                 </div>
                 <div className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#FB4400]">
@@ -377,7 +411,7 @@ export const AboutPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-3 sm:pt-4 border-t border-slate-100">
+              <div className="relative z-10 pt-3 sm:pt-4 border-t border-slate-100">
                 <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-widest text-[#FB4400]">
                   Learn · Build · Experience · Grow
                 </span>
@@ -385,9 +419,13 @@ export const AboutPage: React.FC = () => {
             </div>
 
             {/* Mission Card */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-orange-200/90 p-5 sm:p-8 shadow-2xs flex flex-col justify-between space-y-4 hover:border-[#FB4400] hover:shadow-md transition-all">
-              <div className="space-y-2.5 sm:space-y-3">
-                <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+            <div className="group relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-4 hover:border-amber-400/60 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-orange-50/90 transition-transform duration-500 group-hover:scale-110"
+              />
+              <div className="relative z-10 space-y-2.5 sm:space-y-3">
+                <div className="w-11 sm:w-12 h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#FB4400] to-orange-500 text-white shadow-md shadow-orange-500/25 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <Target size={22} />
                 </div>
                 <div className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-amber-600">
@@ -401,7 +439,7 @@ export const AboutPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-3 sm:pt-4 border-t border-slate-100">
+              <div className="relative z-10 pt-3 sm:pt-4 border-t border-slate-100">
                 <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-800">
                   Transforming Students Through Real-World Learning and Internships
                 </span>
@@ -409,6 +447,95 @@ export const AboutPage: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* ======================================================== */}
+        {/* INSPIRATION BEHIND SKYROVIX — THIRANEX (MATCHING INTERNSHIP ABOUT) */}
+        {/* ======================================================== */}
+        <Reveal>
+        <section className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-5 sm:p-8 lg:p-10 shadow-2xs space-y-6 sm:space-y-8">
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FB4400]/20 bg-[#FB4400]/10 px-3 py-1 text-[11px] sm:text-xs font-black tracking-widest text-[#FB4400] uppercase">
+              <Sparkles size={13} />
+              <span>Where It All Began</span>
+            </span>
+            <h2 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
+              The Inspiration Behind{' '}
+              <span className="bg-gradient-to-r from-[#FB4400] to-orange-500 bg-clip-text text-transparent">
+                Skyrovix – Thiranex
+              </span>
+            </h2>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12 items-center">
+            {/* Thiranex Brand Tribute Card */}
+            <div className="lg:col-span-5">
+              <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-orange-200/80 bg-gradient-to-br from-[#FAF8F5] via-white to-[#FFF5F3] p-6 sm:p-8 shadow-sm">
+                <div className="pointer-events-none absolute -right-12 -top-12 w-36 h-36 rounded-full bg-[#FB4400]/10 blur-2xl" />
+                <div className="relative z-10 flex flex-col items-center text-center space-y-5">
+                  <div className="w-full rounded-2xl bg-white border border-slate-200/80 p-6 shadow-2xs flex items-center justify-center">
+                    <img
+                      src="/images/thiranex-logo.png"
+                      alt="Thiranex Logo"
+                      className="h-20 sm:h-24 w-auto object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FB4400]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FB4400]">
+                      First Internship Milestone
+                    </span>
+                    <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed">
+                      A special thank you to <strong>Thiranex</strong> for being part of the beginning of this journey.
+                    </p>
+                  </div>
+
+                  <div className="w-full pt-4 border-t border-orange-200/60">
+                    <p className="text-xs sm:text-sm font-extrabold italic text-slate-900">
+                      “Every big vision starts somewhere.”
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Story Narrative */}
+            <div className="lg:col-span-7">
+              <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-[#FAF8F5]/80 p-6 sm:p-8 space-y-4 text-xs sm:text-sm md:text-base text-slate-600 leading-relaxed shadow-2xs">
+                <p className="text-base sm:text-lg font-extrabold text-slate-900">
+                  Every journey has a beginning.
+                </p>
+
+                <p>
+                  My journey into the professional world started when I joined{' '}
+                  <strong className="font-bold text-slate-900">Thiranex</strong> for my first internship experience.
+                </p>
+
+                <p>
+                  That experience gave me inspiration and helped me understand the importance of practical learning, real-world projects, and opportunities for students to grow beyond the classroom.
+                </p>
+
+                <blockquote className="rounded-2xl border-l-4 border-[#FB4400] bg-white px-5 py-4 text-slate-800 font-medium italic shadow-2xs">
+                  “It planted an idea in my mind — what if I could build a platform that provides students with meaningful learning experiences and opportunities?”
+                </blockquote>
+
+                <p className="font-bold text-[#FB4400] text-sm sm:text-base">
+                  That thought eventually became Skyrovix.
+                </p>
+
+                <p>
+                  Skyrovix is built with a vision to help students gain practical experience, develop real-world skills, and become confident in their careers.
+                </p>
+
+                <div className="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-slate-800">
+                  <span>A special thank you to Thiranex for being part of the beginning of this journey.</span>
+                  <span className="text-[#FB4400] font-bold shrink-0">Every big vision starts somewhere.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        </Reveal>
 
         {/* ======================================================== */}
         {/* 04. FOUNDER STORY — EXACT REPLICA OF USER REFERENCE IMAGE */}
@@ -742,36 +869,48 @@ export const AboutPage: React.FC = () => {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2 sm:pt-4">
-            {coreValues.map(val => {
+          <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 sm:pt-4" staggerDelay={0.07}>
+            {coreValues.map((val, idx) => {
               const Icon = val.icon;
+              const themes = [
+                { iconBg: 'from-amber-400 to-orange-500 shadow-amber-500/25', cornerTint: 'bg-amber-50/90' },
+                { iconBg: 'from-rose-400 to-[#FB4400] shadow-rose-500/25', cornerTint: 'bg-rose-50/90' },
+                { iconBg: 'from-emerald-400 to-teal-600 shadow-emerald-500/25', cornerTint: 'bg-emerald-50/90' },
+                { iconBg: 'from-violet-400 to-purple-600 shadow-purple-500/25', cornerTint: 'bg-violet-50/90' },
+                { iconBg: 'from-sky-400 to-blue-600 shadow-blue-500/25', cornerTint: 'bg-sky-50/90' },
+              ];
+              const theme = themes[idx % themes.length];
               return (
                 <div
                   key={val.title}
-                  className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDFB] border border-slate-200/90 hover:border-orange-300 hover:shadow-xs transition-all flex flex-col justify-between space-y-3 group"
+                  className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 hover:border-orange-200 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className={`w-9 sm:w-10 h-9 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 ${val.color} group-hover:scale-105 transition-transform`}>
-                      <Icon size={18} />
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-9 -right-9 w-24 h-24 rounded-full ${theme.cornerTint} transition-transform duration-500 group-hover:scale-110`}
+                  />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${theme.iconBg} text-white shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
+                      <Icon size={20} />
                     </div>
-                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-slate-500 bg-slate-100/90 px-2.5 py-0.5 rounded-full">
                       {val.badge}
                     </span>
                   </div>
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">{val.title}</h3>
-                    <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed font-normal mt-1">
+                  <div className="relative z-10">
+                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 group-hover:text-[#FB4400] transition-colors">{val.title}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed font-normal mt-1.5">
                       {val.desc}
                     </p>
                   </div>
                 </div>
               );
             })}
-          </div>
+          </Stagger>
         </section>
 
         {/* 06. OUR COMMITMENT TO STUDENTS */}
-        <section className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4.5 sm:p-8 lg:p-10 shadow-2xs space-y-4 sm:space-y-6">
+        <section className="bg-[#FAF8F5] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] rounded-2xl sm:rounded-3xl border border-slate-200/90 p-5 sm:p-8 lg:p-10 shadow-2xs space-y-5 sm:space-y-6">
           <div className="space-y-1.5 sm:space-y-2 text-center">
             <span className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-[#FB4400] bg-orange-100 px-3 py-1 rounded-full border border-orange-200">
               06. OUR COMMITMENT TO STUDENTS
@@ -784,29 +923,37 @@ export const AboutPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2 sm:pt-4">
-            {commitments.map(item => (
-              <div
-                key={item.title}
-                className="p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200 bg-[#FFFDFB] hover:border-[#FB4400]/40 hover:shadow-2xs transition-all space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <CheckCircle2 size={16} className="text-[#FB4400] shrink-0" />
-                    <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
-                      {item.title}
-                    </h4>
+          <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 sm:pt-4" staggerDelay={0.06}>
+            {commitments.map((item, idx) => {
+              const tints = ['bg-sky-50/90', 'bg-rose-50/90', 'bg-violet-50/90', 'bg-emerald-50/90', 'bg-orange-50/90', 'bg-indigo-50/90'];
+              const tint = tints[idx % tints.length];
+              return (
+                <div
+                  key={item.title}
+                  className="group relative overflow-hidden p-5 rounded-2xl border border-slate-200/80 bg-white shadow-xs hover:border-[#FB4400]/35 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 space-y-2.5"
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-9 -right-9 w-24 h-24 rounded-full ${tint} transition-transform duration-500 group-hover:scale-110`}
+                  />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <CheckCircle2 size={16} className="text-[#FB4400] shrink-0" />
+                      <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-[#FB4400] transition-colors truncate">
+                        {item.title}
+                      </h4>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0 ml-1">
+                      {item.num}
+                    </span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0 ml-1">
-                    {item.num}
-                  </span>
+                  <p className="relative z-10 text-[11px] sm:text-xs text-slate-600 leading-relaxed pl-6 font-normal">
+                    {item.desc}
+                  </p>
                 </div>
-                <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed pl-6 font-normal">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
+              );
+            })}
+          </Stagger>
         </section>
 
         {/* 07. CALL TO ACTION BANNER */}

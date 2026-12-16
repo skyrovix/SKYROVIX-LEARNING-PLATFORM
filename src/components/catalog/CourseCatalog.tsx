@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
 import { getCourseThumbnail, flagshipBanners, getCourseBanner } from '../../assets/brandImages';
 import { ModernCourseCard } from '../common/ModernCourseCard';
+import { Reveal, Stagger } from '../common/Motion';
 import {
   Video,
   FileText,
@@ -30,6 +31,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
     videoCourses,
     textCourses,
     enrolledCourses,
+    isAuthenticated,
     enrollInCourse,
     getCourseProgress,
     navigateToVideoCourse,
@@ -46,7 +48,17 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
     }
   }, [initialFormatFilter]);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [videoTypeFilter, setVideoTypeFilter] = useState<'all' | 'practical' | 'theoretical'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const practicalVideoCount = useMemo(
+    () => videoCourses.filter(c => (c.videoFormatType || 'practical') === 'practical').length,
+    [videoCourses]
+  );
+  const theoreticalVideoCount = useMemo(
+    () => videoCourses.filter(c => c.videoFormatType === 'theoretical').length,
+    [videoCourses]
+  );
 
   // Extract all categories
   const categories = useMemo(() => {
@@ -60,14 +72,16 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
   const filteredVideo = useMemo(() => {
     if (formatFilter === 'text') return [];
     return videoCourses.filter(c => {
+      const courseVType = c.videoFormatType || 'practical';
+      const matchVideoType = videoTypeFilter === 'all' || courseVType === videoTypeFilter;
       const matchCat = categoryFilter === 'all' || c.category === categoryFilter;
       const matchSearch =
         !searchQuery.trim() ||
         c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         c.description.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchCat && matchSearch;
+      return matchVideoType && matchCat && matchSearch;
     });
-  }, [videoCourses, formatFilter, categoryFilter, searchQuery]);
+  }, [videoCourses, formatFilter, videoTypeFilter, categoryFilter, searchQuery]);
 
   // Filtered Text Courses
   const filteredText = useMemo(() => {
@@ -223,10 +237,10 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
           </div>
         )}
 
-        {/* Section 1: Video Courses */}
-        {filteredVideo.length > 0 && (
-          <div className="mt-10">
-            <div className="flex items-center justify-between mb-6">
+        {/* Section 1: Video Courses (Practical & Theoretical Tracks) */}
+        {(formatFilter === 'all' || formatFilter === 'video') && videoCourses.length > 0 && (
+          <div className="mt-10 space-y-6">
+            <Reveal className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="p-1.5 rounded-lg bg-orange-50 text-[#FB4400] border border-orange-200">
@@ -237,15 +251,128 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
                   </h2>
                 </div>
                 <p className="text-xs text-slate-500 mt-1 font-medium">
-                  {videoCourses.length} comprehensive video specializations with interactive quizzes, lecture notes & resources
+                  Choose between <strong>Practical Video Courses</strong> (hands-on project builds) and <strong>Theoretical Video Courses</strong> (deep concepts &amp; architecture)
                 </p>
               </div>
-              <span className="text-xs font-mono text-slate-500 font-semibold">
-                {filteredVideo.length} {filteredVideo.length === 1 ? 'course' : 'courses'}
-              </span>
+
+              {/* Practical vs Theoretical Sub-Filter Pills */}
+              <div className="flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200/90 shadow-2xs w-fit">
+                <button
+                  type="button"
+                  onClick={() => setVideoTypeFilter('all')}
+                  className={`cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    videoTypeFilter === 'all'
+                      ? 'bg-[#FB4400] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  All Video ({videoCourses.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVideoTypeFilter('practical')}
+                  className={`cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    videoTypeFilter === 'practical'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70'
+                  }`}
+                >
+                  <Terminal size={13} />
+                  <span>Practical ({practicalVideoCount})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVideoTypeFilter('theoretical')}
+                  className={`cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    videoTypeFilter === 'theoretical'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-indigo-700 hover:bg-indigo-50/70'
+                  }`}
+                >
+                  <BookOpen size={13} />
+                  <span>Theoretical ({theoreticalVideoCount})</span>
+                </button>
+              </div>
+            </Reveal>
+
+            {/* Two Video Mode Highlight Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button
+                type="button"
+                onClick={() => setVideoTypeFilter(videoTypeFilter === 'practical' ? 'all' : 'practical')}
+                className={`group relative overflow-hidden text-left p-5 rounded-2xl border transition-all duration-300 cursor-pointer flex items-start gap-4 ${
+                  videoTypeFilter === 'practical'
+                    ? 'bg-white border-emerald-500 shadow-lg ring-2 ring-emerald-500/15'
+                    : 'bg-white border-slate-200/80 hover:border-emerald-300 hover:shadow-md'
+                }`}
+              >
+                <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-emerald-50/90 transition-transform duration-500 group-hover:scale-110" />
+                <div className="relative z-10 w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-md flex items-center justify-center shrink-0">
+                  <Terminal size={20} />
+                </div>
+                <div className="relative z-10 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                      Practical Video Courses
+                    </h3>
+                    <span className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                      {practicalVideoCount} Tracks
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Hands-on live coding, real project builds, debugging sessions, and production deployment walkthroughs.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVideoTypeFilter(videoTypeFilter === 'theoretical' ? 'all' : 'theoretical')}
+                className={`group relative overflow-hidden text-left p-5 rounded-2xl border transition-all duration-300 cursor-pointer flex items-start gap-4 ${
+                  videoTypeFilter === 'theoretical'
+                    ? 'bg-white border-indigo-500 shadow-lg ring-2 ring-indigo-500/15'
+                    : 'bg-white border-slate-200/80 hover:border-indigo-300 hover:shadow-md'
+                }`}
+              >
+                <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-indigo-50/90 transition-transform duration-500 group-hover:scale-110" />
+                <div className="relative z-10 w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md flex items-center justify-center shrink-0">
+                  <BookOpen size={20} />
+                </div>
+                <div className="relative z-10 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                      Theoretical Video Courses
+                    </h3>
+                    <span className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                      {theoreticalVideoCount} Tracks
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Core computer science concepts, system architecture diagrams, internals, and interview fundamentals.
+                  </p>
+                </div>
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredVideo.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                <p className="text-sm font-bold text-slate-800">
+                  No {videoTypeFilter === 'all' ? '' : videoTypeFilter} video courses match your current filter yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVideoTypeFilter('all');
+                    setCategoryFilter('all');
+                    setSearchQuery('');
+                  }}
+                  className="mt-3 px-4 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Reset Video Filters
+                </button>
+              </div>
+            ) : (
+            <Stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" staggerDelay={0.06}>
               {filteredVideo.map(course => {
                 const isEnrolled = enrolledCourses.includes(course.id);
                 const progress = isEnrolled ? getCourseProgress(course.id, course.totalLectures) : 0;
@@ -264,6 +391,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
                     description={course.subtitle || course.description}
                     banner={banner}
                     category={course.category}
+                    videoFormatType={course.videoFormatType || 'practical'}
                     lessonsCount={`${course.totalLectures} Lessons`}
                     duration={course.totalDuration}
                     level={course.level}
@@ -285,7 +413,8 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
                   />
                 );
               })}
-            </div>
+            </Stagger>
+            )}
           </div>
         )}
 
@@ -335,8 +464,11 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({ initialFormatFilte
                     progress={progress}
                     actionText={isEnrolled ? 'Continue' : course.isFree === false && course.price ? `Enroll ${course.price}` : 'Start Free'}
                     onAction={() => {
-                      enrollInCourse(course.id);
-                      navigateToTextCourse(course.slug);
+                      if (isAuthenticated && isEnrolled) {
+                        navigateToTextCourse(course.slug);
+                      } else {
+                        openEnrollModal(course);
+                      }
                     }}
                     onClickCard={() => navigateToCourseDetails(course.id)}
                   />

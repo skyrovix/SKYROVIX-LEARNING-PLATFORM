@@ -15,7 +15,7 @@ export const COMPANY = {
   },
   cofounder: {
     name: "Maheshwaran S",
-    title: "Co-Founder",
+    title: "Co-Founder & Lead Architect",
     org: "Skyrovix"
   }
 };

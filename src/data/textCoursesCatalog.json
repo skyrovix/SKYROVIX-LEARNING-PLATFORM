@@ -2,7 +2,7 @@
   {
     "id": "text-css",
     "slug": "css",
-    "title": "CSS3 & Modern Responsive Design",
+    "title": "CSS",
     "shortDesc": "Deep dive into Flexbox, Grid, Box Model, typography, animations, variables, and responsive layout patterns.",
     "category": "Frontend",
     "icon": "Palette",
@@ -832,7 +832,7 @@
   {
     "id": "text-django",
     "slug": "django",
-    "title": "Django Web Framework & REST Architecture",
+    "title": "Django",
     "shortDesc": "Build robust Python web apps with Django ORM, authentication, view controllers, and REST framework APIs.",
     "category": "Backend",
     "icon": "Server",
@@ -987,7 +987,7 @@
   {
     "id": "text-html",
     "slug": "html",
-    "title": "HTML5 Semantic Web Architecture",
+    "title": "HTML",
     "shortDesc": "Master semantic markup, accessibility, modern forms, multimedia, and web page architecture from ground up.",
     "category": "Frontend",
     "icon": "Code2",
@@ -1547,7 +1547,7 @@
   {
     "id": "text-java",
     "slug": "java",
-    "title": "Java Enterprise & Object-Oriented Design",
+    "title": "Java",
     "shortDesc": "Enterprise OOP principles, collections framework, multi-threading, memory management, and stream APIs.",
     "category": "Backend",
     "icon": "Coffee",
@@ -2107,7 +2107,7 @@
   {
     "id": "text-javascript",
     "slug": "javascript",
-    "title": "Modern JavaScript (ES6+ to Async)",
+    "title": "JavaScript",
     "shortDesc": "Complete guide to closures, prototypes, asynchronous JS, DOM manipulation, promises, and modern ES features.",
     "category": "Frontend & Fullstack",
     "icon": "FileCode2",
@@ -2397,7 +2397,7 @@
   {
     "id": "text-matplotlib",
     "slug": "matplotlib",
-    "title": "Matplotlib Data Visualization & Plotting",
+    "title": "Matplotlib",
     "shortDesc": "Publication-quality visual graphics, custom subplots, statistical charts, styling, and 3D plotting.",
     "category": "Data Science",
     "icon": "LineChart",
@@ -2534,7 +2534,7 @@
   {
     "id": "text-mysql",
     "slug": "mysql",
-    "title": "MySQL Relational Database Engineering",
+    "title": "MySQL",
     "shortDesc": "Relational data modeling, SQL queries, joins, indexes, ACID transactions, and stored procedures.",
     "category": "Database",
     "icon": "Database",
@@ -2689,7 +2689,7 @@
   {
     "id": "text-numpy",
     "slug": "numpy",
-    "title": "NumPy High-Performance Vectorized Computing",
+    "title": "NumPy",
     "shortDesc": "N-dimensional arrays, vectorization, linear algebra routines, broadcasting, and numerical analysis.",
     "category": "Data Science",
     "icon": "Binary",
@@ -2817,7 +2817,7 @@
   {
     "id": "text-pandas",
     "slug": "pandas",
-    "title": "Pandas Data Wrangling & Analytical Workflows",
+    "title": "Pandas",
     "shortDesc": "Series, DataFrames, group-by aggregations, missing data treatment, time series analysis, and ETL pipelines.",
     "category": "Data Science",
     "icon": "Table",
@@ -2972,7 +2972,7 @@
   {
     "id": "text-php",
     "slug": "php",
-    "title": "PHP 8 Web Development & Server Systems",
+    "title": "PHP",
     "shortDesc": "Server-side scripting, OOP PHP, sessions, security practices, RESTful APIs, and database integration.",
     "category": "Backend",
     "icon": "Globe",
@@ -3487,7 +3487,7 @@
   {
     "id": "text-python",
     "slug": "python",
-    "title": "Python Core to Advanced Programming",
+    "title": "Python",
     "shortDesc": "From syntax, OOP, and data structures to file manipulation, virtual environments, and modular architecture.",
     "category": "Backend & Data",
     "icon": "Terminal",
@@ -4047,7 +4047,7 @@
   {
     "id": "text-scipy",
     "slug": "scipy",
-    "title": "SciPy Scientific Computing & Optimization",
+    "title": "SciPy",
     "shortDesc": "Scientific algorithms for optimization, integration, interpolation, signal processing, and statistics.",
     "category": "Data Science",
     "icon": "Cpu",

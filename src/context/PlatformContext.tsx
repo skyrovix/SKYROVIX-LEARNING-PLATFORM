@@ -106,6 +106,10 @@ export interface PlatformContextType {
   completeEntireCourse: (courseId: string) => void;
   isCourseCompleted: (courseId: string) => boolean;
   getCourseProgress: (courseId: string, totalLessons: number) => number;
+  passedCourseTests: Record<string, { score: number; total: number; percentage: number; passedAt: string }>;
+  paidCourseCertificates: Record<string, { amount: number; paidAt: string; paymentRef: string }>;
+  recordCourseTestResult: (courseId: string, score: number, total: number) => boolean;
+  unlockPaidCourseCertificate: (courseId: string, amount: number, paymentRef: string) => void;
 
   // Notes & Bookmarks
   notes: UserNote[];
@@ -234,7 +238,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Course Lists
   const [videoCourses, setVideoCourses] = useState<VideoCourse[]>(() => {
     const version = localStorage.getItem('skyrovix_video_courses_version');
-    const CURRENT_VERSION = 'v7_admin_managed_empty';
+    const CURRENT_VERSION = 'v10_short_text_course_names';
     if (version !== CURRENT_VERSION) {
       localStorage.setItem('skyrovix_video_courses_version', CURRENT_VERSION);
       localStorage.setItem('skyrovix_video_courses', JSON.stringify(VIDEO_COURSES));
@@ -263,6 +267,59 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const saved = localStorage.getItem(key);
     return saved ? JSON.parse(saved) : {};
   });
+
+  // Final certification test passes & paid certificate unlocks
+  const [passedCourseTests, setPassedCourseTests] = useState<
+    Record<string, { score: number; total: number; percentage: number; passedAt: string }>
+  >(() => {
+    const key = getUserStorageKey('passed_tests', currentUser?.email);
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : {};
+  });
+
+  const [paidCourseCertificates, setPaidCourseCertificates] = useState<
+    Record<string, { amount: number; paidAt: string; paymentRef: string }>
+  >(() => {
+    const key = getUserStorageKey('paid_certs', currentUser?.email);
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : {};
+  });
+
+  const recordCourseTestResult = (courseId: string, score: number, total: number): boolean => {
+    const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+    const passed = percentage >= 60;
+    if (passed) {
+      setPassedCourseTests((prev) => {
+        const next = {
+          ...prev,
+          [courseId]: {
+            score,
+            total,
+            percentage,
+            passedAt: new Date().toISOString(),
+          },
+        };
+        localStorage.setItem(getUserStorageKey('passed_tests', currentUser?.email), JSON.stringify(next));
+        return next;
+      });
+    }
+    return passed;
+  };
+
+  const unlockPaidCourseCertificate = (courseId: string, amount: number, paymentRef: string) => {
+    setPaidCourseCertificates((prev) => {
+      const next = {
+        ...prev,
+        [courseId]: {
+          amount,
+          paidAt: new Date().toISOString(),
+          paymentRef,
+        },
+      };
+      localStorage.setItem(getUserStorageKey('paid_certs', currentUser?.email), JSON.stringify(next));
+      return next;
+    });
+  };
 
   // Notes
   const [notes, setNotes] = useState<UserNote[]>(() => {
@@ -488,7 +545,13 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
                 const priceNum = Number(row.price || 0);
                 const origNum = Number(row.original_price || 0);
-                const isFree = meta.isFree ?? priceNum === 0;
+                const resolvedPrice =
+                  priceNum > 0
+                    ? priceNum
+                    : meta.videoFormatType === 'theoretical'
+                    ? 49
+                    : 199;
+                const isFree = false;
 
                 nextVideos.push({
                   id: row.id,
@@ -496,6 +559,7 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   title: row.name || 'Skyrovix Course',
                   subtitle: meta.subtitle || row.short_description || '',
                   category: row.category || 'Full Stack',
+                  videoFormatType: meta.videoFormatType === 'theoretical' ? 'theoretical' : 'practical',
                   level: row.difficulty || 'All Levels',
                   rating: Number(row.rating || 4.9),
                   reviewsCount: 120,
@@ -505,10 +569,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   accentColor: meta.accentColor || '#FB4400',
                   badge:
                     meta.badge ||
-                    (isFree ? 'FREE PASS' : `YOUTUBE TRACK • ₹${priceNum}`),
+                    `${meta.videoFormatType === 'theoretical' ? 'THEORETICAL' : 'PRACTICAL'} • ₹${resolvedPrice}`,
                   isFree,
-                  price: isFree ? 'Free' : `₹${priceNum}`,
-                  originalPrice: isFree ? '' : origNum > 0 ? `₹${origNum}` : '₹999',
+                  price: `₹${resolvedPrice}`,
+                  originalPrice: origNum > 0 ? `₹${origNum}` : '₹999',
+                  certificateFee: 0,
                   instructor: {
                     ...SKYROVIX_INSTRUCTOR,
                     name: row.instructor || SKYROVIX_INSTRUCTOR.name,
@@ -527,6 +592,14 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                       : ['No prior experience required'],
                   modules,
                 });
+              }
+            });
+            // Ensure built-in curated VIDEO_COURSES (e.g. HTML Theoretical) stay available unless overridden by DB
+            const dbIds = new Set(nextVideos.map((v) => v.id));
+            const dbSlugs = new Set(nextVideos.map((v) => v.slug));
+            VIDEO_COURSES.forEach((builtin) => {
+              if (!dbIds.has(builtin.id) && !dbSlugs.has(builtin.slug)) {
+                nextVideos.push(builtin);
               }
             });
             return nextVideos;
@@ -638,10 +711,19 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Actions
   const enrollInCourse = (courseId: string, couponCode?: string) => {
+    const found = videoCourses.find(c => c.id === courseId) || textCourses.find(c => c.id === courseId);
+    if (!isAuthenticated) {
+      showGlobalToast('Please login or sign up first to enroll in any course.');
+      if (found) {
+        openEnrollModal(found);
+      } else {
+        setCurrentView('login');
+      }
+      return;
+    }
     if (!enrolledCourses.includes(courseId)) {
       setEnrolledCourses(prev => [...prev, courseId]);
       addXP(50);
-      const found = videoCourses.find(c => c.id === courseId) || textCourses.find(c => c.id === courseId);
       showGlobalToast(`🎉 Enrolled in "${found?.title || courseId}"! +50 XP earned.`);
 
       // Persist enrollment to shared MySQL backend in real time
@@ -876,6 +958,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+    if (!isAuthenticated) {
+      showGlobalToast('Please login or sign up to access this course.');
+      openEnrollModal(course);
+      return;
+    }
     setSelectedCourseId(course.id);
     if (lessonId) {
       setSelectedLessonId(lessonId);
@@ -890,6 +977,11 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const navigateToTextCourse = (courseSlug: string, lessonId?: string) => {
     const course = textCourses.find(c => c.slug === courseSlug || c.id === courseSlug);
     if (course) {
+      if (!isAuthenticated) {
+        showGlobalToast('Please login or sign up to enroll and read this course.');
+        openEnrollModal(course);
+        return;
+      }
       setSelectedCourseId(course.id);
       if (lessonId) {
         setSelectedLessonId(lessonId);
@@ -1187,6 +1279,10 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         completeEntireCourse,
         isCourseCompleted,
         getCourseProgress,
+        passedCourseTests,
+        paidCourseCertificates,
+        recordCourseTestResult,
+        unlockPaidCourseCertificate,
         notes,
         addNote,
         deleteNote,

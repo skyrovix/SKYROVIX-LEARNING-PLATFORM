@@ -4,10 +4,13 @@ import skyrovixLogoWhite from '../images/skyrovix-logo-white.png';
 import skLogoTransparent from '../images/sk-logo-transparent.png';
 import skLogoWhite from '../images/sk-logo-white.png';
 import skLogoOfficial from '../images/sk-logo-official.png';
-import sealImage from '../images/seal.png';
+import sealImage from '../images/seal-transparent.png';
 import msmeImage from '../images/msme.png';
-import sigFounderImage from '../images/sig-founder.png';
-import sigCofounderImage from '../images/sig-cofounder.png';
+import msmeLogo2Image from '../images/msme-logo2.png';
+import vinixImage from '../images/vinix.png';
+import yrTechImage from '../images/yr-tech.png';
+import sigFounderImage from '../images/new-founder-sig.png';
+import sigCofounderImage from '../images/new-cofounder-sig.png';
 import skyrovixStudentImg from '../images/skyrovix-student.png';
 import skyrovixInternshipImg from '../images/skyrovix-internship-logo.png';
 import founderImg from '../images/founder-hariharan.jpg';
@@ -81,6 +84,9 @@ export const brandImages = {
   iconWhite: skLogoWhite,
   seal: sealImage,
   msme: msmeImage,
+  msmeLogo2: msmeLogo2Image,
+  vinix: vinixImage,
+  yrTech: yrTechImage,
   sigFounder: sigFounderImage,
   sigCofounder: sigCofounderImage,
   founder: founderImg,

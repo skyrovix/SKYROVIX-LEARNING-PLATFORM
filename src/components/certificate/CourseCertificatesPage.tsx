@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { usePlatform } from '../../context/PlatformContext';
 import { brandImages } from '../../assets/brandImages';
 import { COMPANY } from '../../lib/constants';
+import { getVideoCertificateFee } from '../../data/videoCoursesData';
+import { CourseCertificateCard } from './CourseCertificateCard';
+import { CourseFinalTestModal } from './CourseFinalTestModal';
 import {
   Award,
   ShieldCheck,
@@ -48,6 +53,12 @@ export interface CertificateData {
   status: 'Issued' | 'In Progress';
   progress: number;
   isUnlocked: boolean;
+  isVideo: boolean;
+  videoFormatType?: 'practical' | 'theoretical';
+  certificateFee: number;
+  isLessonsComplete: boolean;
+  isTestPassed: boolean;
+  isPaid: boolean;
 }
 
 export const CourseCertificatesPage: React.FC = () => {
@@ -57,12 +68,16 @@ export const CourseCertificatesPage: React.FC = () => {
     videoCourses,
     textCourses,
     completedLessons,
+    passedCourseTests,
+    paidCourseCertificates,
     userXP,
     setCurrentView,
     navigateToVideoCourse,
     navigateToTextCourse,
     completeEntireCourse
   } = usePlatform();
+
+  const [testModalCert, setTestModalCert] = useState<CertificateData | null>(null);
 
   // Real enrolled courses lookup
   const enrolledVideoList = videoCourses.filter(c => enrolledCourses.includes(c.id));
@@ -80,9 +95,21 @@ export const CourseCertificatesPage: React.FC = () => {
     const isCompleted = doneCount >= totalCount && totalCount > 0;
     const progressPct = Math.min(100, Math.round((doneCount / (totalCount || 1)) * 100));
 
-    // ONLY issued when 100% completed
-    const isIssued = isCompleted;
-    const score = isIssued ? '100/100 (Distinction)' : `${progressPct}% In Progress`;
+    // ALL courses (Text & Video) require 100% completion + 30-question test (>=60%) to issue certificate.
+    const certificateFee = isVideo ? getVideoCertificateFee(course as any) : 0;
+    const testRecord = passedCourseTests[course.id];
+    const isTestPassed = Boolean(testRecord);
+    const isPaid = certificateFee === 0 || Boolean(paidCourseCertificates[course.id]);
+    const isIssued = isCompleted && isTestPassed && isPaid;
+    const score = isIssued
+      ? testRecord
+        ? `${testRecord.score}/${testRecord.total} (${testRecord.percentage}%)`
+        : '100/100 (Distinction)'
+      : isCompleted && !isTestPassed
+      ? 'Test Pending (60% Pass)'
+      : isCompleted && isVideo && !isPaid
+      ? `Cert Fee ₹${certificateFee}`
+      : `${progressPct}% In Progress`;
 
     // Dynamic deterministic credential ID based on course ID
     const hashNum = Math.abs(course.id.split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0));
@@ -128,7 +155,13 @@ export const CourseCertificatesPage: React.FC = () => {
       instructorRole: 'Curriculum & Engineering Council',
       status: isIssued ? 'Issued' : 'In Progress',
       progress: progressPct,
-      isUnlocked: isIssued
+      isUnlocked: isIssued,
+      isVideo,
+      videoFormatType: isVideo ? ((course as any).videoFormatType || 'practical') : undefined,
+      certificateFee,
+      isLessonsComplete: isCompleted,
+      isTestPassed,
+      isPaid,
     };
   });
 
@@ -165,15 +198,44 @@ export const CourseCertificatesPage: React.FC = () => {
     setTimeout(() => setCopiedId(null), 2500);
   };
 
-  const handleDownloadPDF = () => {
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const handleDownloadPDF = async () => {
     if (!selectedCert?.isUnlocked) {
-      showToast(`⚠️ Certificate Locked: Complete all lessons to download your official certificate.`);
+      showToast(`⚠️ Certificate Locked: Complete all lessons and pass the 30-question test (60%+) to download.`);
       return;
     }
-    showToast(`Preparing official high-resolution PDF for ${selectedCert.credentialId}...`);
-    setTimeout(() => {
-      window.print();
-    }, 500);
+    const element = document.getElementById('certificate-print-area');
+    if (!element) {
+      showToast('Certificate preview not ready. Please try again.');
+      return;
+    }
+    setDownloadingPdf(true);
+    showToast(`Generating PDF for ${selectedCert.credentialId}...`);
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4',
+      });
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`Skyrovix-Certificate-${selectedCert.credentialId}.pdf`);
+      showToast(`✅ Downloaded Skyrovix-Certificate-${selectedCert.credentialId}.pdf`);
+    } catch (err) {
+      console.error('Certificate PDF export error:', err);
+      showToast('Failed to generate PDF. Please try again.');
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   const handleResumeCourse = (cert: CertificateData) => {
@@ -588,34 +650,16 @@ export const CourseCertificatesPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={handleDownloadPDF}
-                        disabled={!selectedCert.isUnlocked}
-                        className={`cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
+                        disabled={!selectedCert.isUnlocked || downloadingPdf}
+                        className={`cursor-pointer px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
                           selectedCert.isUnlocked
                             ? 'bg-[#FF5A36] hover:bg-[#E03D00] text-white shadow-orange-500/20'
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed opacity-75'
                         }`}
-                        title={selectedCert.isUnlocked ? 'Download / Save as PDF' : 'Complete course to unlock download'}
+                        title={selectedCert.isUnlocked ? 'Download Official Certificate PDF' : 'Complete course & 30-question test to unlock download'}
                       >
                         {selectedCert.isUnlocked ? <Download size={13} /> : <Lock size={13} />}
-                        <span>Download PDF</span>
-                      </button>
-                      <button
-                        onClick={() => {
-                          if (selectedCert.isUnlocked) {
-                            window.print();
-                          } else {
-                            showToast('⚠️ Complete 100% of this course to enable printing.');
-                          }
-                        }}
-                        disabled={!selectedCert.isUnlocked}
-                        className={`cursor-pointer px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 ${
-                          selectedCert.isUnlocked
-                            ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                        }`}
-                      >
-                        <Printer size={13} />
-                        <span>Print</span>
+                        <span>{downloadingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
                       </button>
                       <button
                         onClick={() => handleCopyLink(selectedCert.credentialId)}
@@ -640,21 +684,42 @@ export const CourseCertificatesPage: React.FC = () => {
                   {/* ================= THE OFFICIAL CERTIFICATE OF COMPLETION (A4 LANDSCAPE RENDER) ================= */}
                   <div className="relative">
                     
-                    {/* Locked State Overlay when Course is NOT yet completed */}
+                    {/* Locked State Overlay when Course / Test / Fee is pending */}
                     {!selectedCert.isUnlocked && (
-                      <div className="absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-[3px] rounded-3xl flex flex-col items-center justify-center p-6 text-center text-white space-y-4 no-print">
+                      <div className="absolute inset-0 z-30 bg-slate-900/65 backdrop-blur-[3px] rounded-3xl flex flex-col items-center justify-center p-6 text-center text-white space-y-4 no-print">
                         <div className="w-16 h-16 rounded-3xl bg-[#FF5A36] text-white flex items-center justify-center shadow-xl">
                           <Lock size={32} />
                         </div>
                         <div className="max-w-md space-y-2">
                           <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase tracking-wider">
-                            Course In Progress ({selectedCert.progress}% Completed)
+                            {!selectedCert.isLessonsComplete
+                              ? `Course In Progress (${selectedCert.progress}% Completed)`
+                              : !selectedCert.isTestPassed
+                              ? 'Step 2: 30-Question Final Test Required (60% Pass)'
+                              : `Step 3: Certificate Issuance Fee (₹${selectedCert.certificateFee})`}
                           </span>
                           <h3 className="text-xl sm:text-2xl font-black text-white font-display">
-                            Certificate of Completion Locked
+                            {!selectedCert.isLessonsComplete
+                              ? 'Certificate of Completion Locked'
+                              : !selectedCert.isTestPassed
+                              ? 'Pass 30-Question Test to Unlock'
+                              : `Pay ₹${selectedCert.certificateFee} to Issue Certificate`}
                           </h3>
                           <p className="text-xs text-slate-200 leading-relaxed">
-                            To maintain academic integrity and accreditation standards, this certificate is officially issued only after you complete all <strong>{selectedCert.totalLessons} lessons</strong> ({selectedCert.doneLessons}/{selectedCert.totalLessons} finished).
+                            {!selectedCert.isLessonsComplete ? (
+                              <>
+                                Complete all <strong>{selectedCert.totalLessons} lessons</strong> ({selectedCert.doneLessons}/{selectedCert.totalLessons} finished) and pass the 30-question final test (60%+) to issue your official certificate.
+                              </>
+                            ) : !selectedCert.isTestPassed ? (
+                              <>
+                                All lessons are complete! Score at least <strong>60% (18/30)</strong> on the final certification test to unlock your certificate.
+                              </>
+                            ) : (
+                              <>
+                                Congratulations on passing the test! Complete the <strong>₹{selectedCert.certificateFee}</strong>{' '}
+                                {selectedCert.videoFormatType === 'theoretical' ? 'Theoretical' : 'Practical'} video certificate fee to download your official MSME-verified credential.
+                              </>
+                            )}
                           </p>
                         </div>
 
@@ -672,206 +737,46 @@ export const CourseCertificatesPage: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Action Buttons to Resume Course or Demo Complete */}
+                        {/* Action Buttons */}
                         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                          <button
-                            onClick={() => handleResumeCourse(selectedCert)}
-                            className="cursor-pointer px-5 py-2.5 rounded-xl bg-[#FF5A36] hover:bg-[#E03D00] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-orange-500/25 transition-all transform active:scale-95"
-                          >
-                            <Play size={13} className="fill-current" />
-                            <span>Resume Course to Complete</span>
-                          </button>
-                          <button
-                            onClick={() => {
-                              completeEntireCourse(selectedCert.courseId);
-                              showToast(`🏆 Instant Complete: Unlocked certificate for ${selectedCert.courseTitle}!`);
-                            }}
-                            className="cursor-pointer px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs flex items-center gap-1.5 transition-colors"
-                            title="Complete all lessons immediately for verification / grading test"
-                          >
-                            <Zap size={14} className="text-amber-300" />
-                            <span>Complete All Lessons (Demo Pass)</span>
-                          </button>
+                          {!selectedCert.isLessonsComplete ? (
+                            <button
+                              onClick={() => handleResumeCourse(selectedCert)}
+                              className="cursor-pointer px-5 py-2.5 rounded-xl bg-[#FF5A36] hover:bg-[#E03D00] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-orange-500/25 transition-all transform active:scale-95"
+                            >
+                              <Play size={13} className="fill-current" />
+                              <span>Resume Course to Complete</span>
+                            </button>
+                          ) : !selectedCert.isTestPassed ? (
+                            <button
+                              onClick={() => setTestModalCert(selectedCert)}
+                              className="cursor-pointer px-6 py-3 rounded-xl bg-[#FF5A36] hover:bg-[#E03D00] text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-orange-500/25"
+                            >
+                              <Award size={15} />
+                              <span>Take 30-Question Final Test (60% Pass)</span>
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => setTestModalCert(selectedCert)}
+                              className="cursor-pointer px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-2 shadow-lg"
+                            >
+                              <ShieldCheck size={15} />
+                              <span>Pay ₹{selectedCert.certificateFee} &amp; Issue Certificate</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     )}
 
-                    {/* THE EXECUTIVE CERTIFICATE CANVAS (Strictly matching the user's template specifications) */}
-                    <div
+                    {/* THE EXECUTIVE CERTIFICATE CANVAS (Matching Internship Certificate Style) */}
+                    <CourseCertificateCard
                       id="certificate-print-area"
-                      className="bg-white rounded-3xl p-6 sm:p-9 shadow-2xl relative overflow-hidden text-center text-slate-900 border-4 border-[#181619]"
-                      style={{
-                        backgroundColor: '#ffffff',
-                        fontFamily: "'Helvetica', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-                      }}
-                    >
-                      {/* Skyrovix Regal Inner Frame in Coral #f95c4b */}
-                      <div
-                        className="rounded-2xl p-5 sm:p-7 relative border-[1.5px] border-[#f95c4b]"
-                        style={{
-                          backgroundColor: '#ffffff'
-                        }}
-                      >
-                        {/* 1. Header: Left Logos + Center Brand Title + Right MSME */}
-                        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
-                          {/* Left: Brand Logo & Partner Badge */}
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={brandImages.logo}
-                              alt="Skyrovix"
-                              className="h-10 sm:h-12 w-auto object-contain"
-                            />
-                          </div>
-
-                          {/* Center: Brand Typography matching PDF specification */}
-                          <div className="text-center">
-                            <div
-                              className="text-lg sm:text-xl font-bold tracking-[4px] text-[#181619]"
-                              style={{ letterSpacing: '4px' }}
-                            >
-                              SKYROVIX
-                            </div>
-                            <div className="text-[9px] sm:text-[10px] font-bold text-[#f95c4b] tracking-[1.5px] mt-0.5">
-                              {COMPANY.tagline}
-                            </div>
-                            <div className="text-[8px] font-medium text-slate-500 mt-0.5">
-                              Registered under MSME, Govt. of India ({COMPANY.udyamRegistry})
-                            </div>
-                          </div>
-
-                          {/* Right: MSME Official Seal & Accreditation */}
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={brandImages.msme}
-                              alt="Govt MSME"
-                              className="h-9 sm:h-11 w-auto object-contain"
-                            />
-                          </div>
-                        </div>
-
-                        {/* 2. Title Block: COURSE CERTIFICATE OF COMPLETION */}
-                        <div className="mt-5 space-y-1">
-                          <h2
-                            className="text-2xl sm:text-3xl font-black text-[#181619]"
-                            style={{ letterSpacing: '5px' }}
-                          >
-                            COURSE CERTIFICATE
-                          </h2>
-                          <div
-                            className="text-xs sm:text-sm font-bold text-[#f95c4b]"
-                            style={{ letterSpacing: '7px' }}
-                          >
-                            OF COMPLETION
-                          </div>
-                          {/* Accent Bar */}
-                          <div className="w-14 h-[2.5px] bg-[#f95c4b] mx-auto mt-2 rounded-full" />
-                        </div>
-
-                        {/* 3. Presentation Citation */}
-                        <div className="mt-5 space-y-2 max-w-2xl mx-auto">
-                          <div className="text-xs sm:text-sm text-slate-500 tracking-wider">
-                            This certificate is awarded to
-                          </div>
-                          <div className="text-2xl sm:text-4xl font-extrabold text-[#181619] tracking-tight uppercase border-b border-slate-200 pb-2 inline-block px-4">
-                            {selectedCert.recipientName}
-                          </div>
-                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl mx-auto pt-2">
-                            for successfully completing the{' '}
-                            <strong className="text-[#f95c4b] font-bold">{selectedCert.courseTitle}</strong> course with a score of{' '}
-                            <strong className="text-[#181619] font-bold">{selectedCert.score}</strong>, demonstrating proficiency, technical mastery, and commitment to learning.
-                          </p>
-                        </div>
-
-                        {/* 4. Digitally Verified QR Code Badge */}
-                        <div className="mt-4 flex items-center justify-center gap-3">
-                          <div className="w-12 h-12 bg-white border border-slate-200 rounded-lg p-0.5 shadow-2xs flex items-center justify-center shrink-0">
-                            <img
-                              src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(
-                                `https://skyrovix.in/verify-certificate?id=${selectedCert.credentialId}`
-                              )}`}
-                              alt="QR Verification"
-                              className="w-full h-full object-contain"
-                              onError={(e) => {
-                                // Fallback icon if offline
-                                (e.target as HTMLElement).style.display = 'none';
-                              }}
-                            />
-                          </div>
-                          <div className="text-left">
-                            <div className="text-[10px] font-bold text-[#f95c4b]">
-                              Digitally Verified Credential
-                            </div>
-                            <div className="text-[8.5px] text-slate-500">
-                              Scan QR or verify at skyrovix.in/verify-certificate
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 5. Symmetrical Signatures & Official Seal Section */}
-                        <div className="mt-6 pt-4 border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-center">
-                          {/* Col 1: Founder & CEO (Hariharan S) */}
-                          <div className="flex flex-col items-center">
-                            <div className="h-10 flex items-end justify-center mb-1">
-                              <img
-                                src={brandImages.sigFounder}
-                                alt="Founder Signature"
-                                className="h-9 w-auto object-contain"
-                              />
-                            </div>
-                            <div className="w-32 border-t border-[#181619] pt-1" />
-                            <div className="text-xs font-bold text-[#181619]">{COMPANY.founder.name}</div>
-                            <div className="text-[9px] font-bold text-[#f95c4b] uppercase">{COMPANY.founder.title}</div>
-                          </div>
-
-                          {/* Col 2: Official Seal */}
-                          <div className="flex flex-col items-center">
-                            <img
-                              src={brandImages.seal}
-                              alt="Official Seal"
-                              className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-sm"
-                            />
-                            <div className="text-[8px] font-bold text-slate-500 uppercase tracking-wider mt-1">
-                              Official Verified Seal
-                            </div>
-                          </div>
-
-                          {/* Col 3: Co-Founder (Maheshwaran S) */}
-                          <div className="flex flex-col items-center">
-                            <div className="h-10 flex items-end justify-center mb-1">
-                              <img
-                                src={brandImages.sigCofounder}
-                                alt="Co-Founder Signature"
-                                className="h-9 w-auto object-contain"
-                              />
-                            </div>
-                            <div className="w-32 border-t border-[#181619] pt-1" />
-                            <div className="text-xs font-bold text-[#181619]">{COMPANY.cofounder.name}</div>
-                            <div className="text-[9px] font-bold text-[#f95c4b] uppercase">{COMPANY.cofounder.title}</div>
-                          </div>
-                        </div>
-
-                        {/* 6. Footer Metadata */}
-                        <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[9px] text-slate-500">
-                          <div className="text-left space-y-0.5">
-                            <div>
-                              Certificate ID: <strong className="text-[#181619]">{selectedCert.credentialId}</strong>
-                            </div>
-                            <div>
-                              Score: <strong className="text-[#f95c4b]">{selectedCert.score}</strong>
-                            </div>
-                          </div>
-                          <div className="text-right space-y-0.5">
-                            <div>
-                              Issued: <strong className="text-[#181619]">{selectedCert.issueDate}</strong>
-                            </div>
-                            <div>
-                              Verify at: <strong className="text-[#f95c4b]">www.skyrovix.in/verify-certificate</strong>
-                            </div>
-                          </div>
-                        </div>
-
-                      </div>
-                    </div>
+                      recipientName={selectedCert.recipientName}
+                      courseTitle={selectedCert.courseTitle}
+                      credentialId={selectedCert.credentialId}
+                      score={selectedCert.score}
+                      issueDate={selectedCert.issueDate}
+                    />
                   </div>
 
                   {/* Social Share & Verification Action Suite */}
@@ -923,6 +828,19 @@ export const CourseCertificatesPage: React.FC = () => {
         )}
 
       </div>
+
+      {testModalCert && (
+        <CourseFinalTestModal
+          isOpen={Boolean(testModalCert)}
+          onClose={() => setTestModalCert(null)}
+          courseId={testModalCert.courseId}
+          courseTitle={testModalCert.courseTitle}
+          certificateFee={testModalCert.certificateFee}
+          videoFormatType={testModalCert.videoFormatType}
+          initialMode={testModalCert.isTestPassed && !testModalCert.isPaid ? 'payment' : 'test'}
+          onCertificateUnlocked={() => setTestModalCert(null)}
+        />
+      )}
     </div>
   );
 };
