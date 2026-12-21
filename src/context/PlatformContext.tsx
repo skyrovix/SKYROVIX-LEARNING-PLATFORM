@@ -210,27 +210,59 @@ export const PlatformProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   })();
 
-  // Navigation (supports direct deep-linking for SEO & AdSense crawlers on /privacy, /terms, /about, etc.)
-  const [currentView, setCurrentView] = useState<string>(() => {
+  // Navigation (supports direct deep-linking & URL sync for SEO & AdSense crawlers)
+  const routeMap: Record<string, string> = {
+    '/': 'home',
+    '/courses': 'catalog',
+    '/about': 'about',
+    '/learn-hub': 'learn-hub',
+    '/privacy': 'privacy-policy',
+    '/privacy-policy': 'privacy-policy',
+    '/terms': 'terms',
+    '/refund': 'refund-policy',
+    '/refund-policy': 'refund-policy',
+    '/verify': 'certificate-verify',
+    '/success-stories': 'success-stories',
+    '/login': 'login',
+    '/auth': 'login',
+  };
+  const viewToPath: Record<string, string> = {
+    home: '/',
+    catalog: '/courses',
+    about: '/about',
+    'learn-hub': '/learn-hub',
+    'privacy-policy': '/privacy',
+    terms: '/terms',
+    'refund-policy': '/refund',
+    'certificate-verify': '/verify',
+    'success-stories': '/success-stories',
+    login: '/login',
+  };
+
+  const [currentView, setCurrentViewState] = useState<string>(() => {
     if (typeof window === 'undefined') return 'home';
     const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-    const routeMap: Record<string, string> = {
-      '/': 'home',
-      '/courses': 'catalog',
-      '/about': 'about',
-      '/learn-hub': 'learn-hub',
-      '/privacy': 'privacy-policy',
-      '/privacy-policy': 'privacy-policy',
-      '/terms': 'terms',
-      '/refund': 'refund-policy',
-      '/refund-policy': 'refund-policy',
-      '/verify': 'certificate-verify',
-      '/success-stories': 'success-stories',
-      '/login': 'login',
-      '/auth': 'login',
-    };
     return routeMap[path] || 'home';
   });
+
+  const setCurrentView = (view: string) => {
+    setCurrentViewState(view);
+    if (typeof window !== 'undefined') {
+      const targetPath = viewToPath[view];
+      if (targetPath && window.location.pathname !== targetPath) {
+        window.history.pushState({ view }, '', targetPath);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+      setCurrentViewState(routeMap[path] || 'home');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
