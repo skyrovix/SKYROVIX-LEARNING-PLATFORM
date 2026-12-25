@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { usePlatform } from '../../context/PlatformContext';
+import { apiFetch } from '../../lib/apiClient';
 import { brandImages, developerAvatars, getCourseThumbnail, courseThumbnails, flagshipBanners, getCourseBanner } from '../../assets/brandImages';
 import { ModernCourseCard } from '../common/ModernCourseCard';
 import { StudentCampusesSection } from './StudentCampusesSection';
@@ -64,6 +65,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [homeVideoTypeFilter, setHomeVideoTypeFilter] = useState<'all' | 'practical' | 'theoretical'>('all');
+  const [publicStats, setPublicStats] = useState<{
+    studentsEnrolledDisplay: string;
+    averageRating: string | null;
+    totalReviews: number;
+  } | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ studentsEnrolledDisplay: string; averageRating: string | null; totalReviews: number }>('/public/stats')
+      .then((res) => {
+        if (res) setPublicStats(res);
+      })
+      .catch(() => {});
+  }, []);
   const carouselRef = useRef<HTMLDivElement>(null);
   const textCarouselRef = useRef<HTMLDivElement>(null);
 
@@ -317,7 +331,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                     <GraduationCap size={13} />
                   </div>
                   <div>
-                    <span className="text-slate-900 block font-extrabold text-sm leading-tight">1,000+</span>
+                    <span className="text-slate-900 block font-extrabold text-sm leading-tight">
+                      {publicStats ? publicStats.studentsEnrolledDisplay : '—'}
+                    </span>
                     <span className="text-[11px] text-slate-500 font-medium">Students</span>
                   </div>
                 </div>
@@ -403,9 +419,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-orange-100 text-[#FB4400] text-[9px] font-extrabold uppercase tracking-wide">
                       <Flame size={10} className="fill-[#FB4400]" /> Top Track
                     </span>
-                    <span className="text-[10px] font-bold text-amber-500 flex items-center gap-0.5">
-                      <Star size={10} className="fill-amber-400 text-amber-400" /> 4.9
-                    </span>
+                    {publicStats?.averageRating && (
+                      <span className="text-[10px] font-bold text-amber-500 flex items-center gap-0.5">
+                        <Star size={10} className="fill-amber-400 text-amber-400" /> {publicStats.averageRating.replace('/5', '')}
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11px] font-black text-slate-900 group-hover:text-[#FB4400] transition-colors leading-snug">
                     Full Stack Architecture
@@ -476,9 +494,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                     <img src={developerAvatars[3]?.url || developerAvatars[2].url} alt="Student" className="w-4.5 h-4.5 rounded-full border border-white object-cover bg-blue-50" />
                   </div>
                   <div className="flex items-center gap-1 text-[10.5px] font-bold text-slate-800">
-                    <Star size={10} className="fill-amber-400 text-amber-400" />
-                    <span>4.9</span>
-                    <span className="text-[9.5px] text-slate-500 font-medium">(1,000+)</span>
+                    {publicStats?.averageRating && (
+                      <>
+                        <Star size={10} className="fill-amber-400 text-amber-400" />
+                        <span>{publicStats.averageRating.replace('/5', '')}</span>
+                      </>
+                    )}
+                    <span className="text-[9.5px] text-slate-500 font-medium">
+                      ({publicStats ? publicStats.studentsEnrolledDisplay : '—'})
+                    </span>
                   </div>
                 </motion.div>
 
