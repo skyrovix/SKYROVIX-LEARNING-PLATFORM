@@ -88,11 +88,11 @@ export interface VideoCourse {
 }
 
 export function getVideoCertificateFee(course?: Partial<VideoCourse> | null): number {
-  if (!course) return 49;
+  if (!course) return 99;
   if (typeof course.certificateFee === 'number' && course.certificateFee >= 0) {
     return course.certificateFee;
   }
-  return course.videoFormatType === 'theoretical' ? 49 : 199;
+  return course.videoFormatType === 'theoretical' ? 99 : 199;
 }
 
 export const VIDEO_COURSES: VideoCourse[] = [
@@ -110,15 +110,15 @@ export const VIDEO_COURSES: VideoCourse[] = [
     totalDuration: '45m',
     totalLectures: 1,
     accentColor: '#4F46E5',
-    badge: 'THEORETICAL • ₹49',
+    badge: 'THEORETICAL • ₹99',
     isFree: false,
-    price: '₹49',
+    price: '₹99',
     originalPrice: '₹499',
-    certificateFee: 0,
+    certificateFee: 99,
     instructor: SKYROVIX_INSTRUCTOR,
     thumbnail: 'https://img.youtube.com/vi/f2PKcELJWVQ/hqdefault.jpg',
     description:
-      'A complete theoretical HTML5 masterclass explaining how browsers parse HTML, semantic tags, accessibility (ARIA & alt), forms, metadata, and modern web standards. Enroll for ₹49, watch at least 50% of the lecture to mark complete, and pass the 20-question certification test (60%+ required) to earn your official MSME-accredited certificate.',
+      'A complete theoretical HTML5 masterclass explaining how browsers parse HTML, semantic tags, accessibility (ARIA & alt), forms, metadata, and modern web standards. Enroll for ₹99, watch at least 50% of the lecture to mark complete, and pass the 20-question certification test (60%+ required) to earn your verified certificate.',
     learningOutcomes: [
       'Understand HTML5 DOCTYPE, document tree (DOM), and browser Standards Mode',
       'Master semantic HTML5 elements (<main>, <article>, <section>, <nav>) for SEO & accessibility',

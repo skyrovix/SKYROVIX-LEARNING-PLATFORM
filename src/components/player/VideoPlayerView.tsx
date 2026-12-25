@@ -324,7 +324,7 @@ export const VideoPlayerView: React.FC = () => {
                   </span>
                   <h3 className="text-lg sm:text-2xl font-black">{currentCourse.title}</h3>
                   <p className="text-xs sm:text-sm text-slate-300">
-                    Enroll &amp; pay <strong>{currentCourse.price || '₹49'}</strong> first to unlock full video access, take the 20-question final test (60% pass), and earn your MSME-verified certificate.
+                    Enroll &amp; pay <strong>{currentCourse.price || '₹99'}</strong> first to unlock full video access, take the 20-question final test (60% pass), and earn your verified certificate.
                   </p>
                 </div>
                 <button
@@ -332,7 +332,7 @@ export const VideoPlayerView: React.FC = () => {
                   onClick={() => openEnrollModal(currentCourse)}
                   className="px-6 py-3 rounded-2xl bg-[#FB4400] hover:bg-[#E03D00] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-orange-500/25 flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Pay {currentCourse.price || '₹49'} &amp; Start Course</span>
+                  <span>Pay {currentCourse.price || '₹99'} &amp; Start Course</span>
                 </button>
               </div>
             ) : isYouTubeUrl(activeLesson.videoUrl) ? (
