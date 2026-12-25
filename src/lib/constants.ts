@@ -2,12 +2,12 @@
 export const COMPANY = {
   name: "SKYROVIX",
   legalName: "SKYROVIX IT Solutions",
-  tagline: "Skill Development & Future Tech Innovations • MSME Certified",
+  tagline: "Skill Development & Future Tech Innovations",
   motto: "Empowering Future Innovators",
   udyamRegistry: "UDYAM-TN-17-0076606",
   email: "skyrovix@gmail.com",
   website: "https://skyrovix.in",
-  verificationPortal: "https://skyrovix.in/verify-certificate",
+  verificationPortal: "https://skyrovix.in/verify",
   founder: {
     name: "Hariharan S",
     title: "Founder & CEO",

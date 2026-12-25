@@ -192,29 +192,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
     }
   ];
 
-  const testimonials = [
-    {
-      name: 'Priyanka Sharma',
-      role: 'Staff Engineer at Stripe',
-      avatar: developerAvatars[1]?.url || developerAvatars[0].url,
-      text: 'The combination of masterclass video explanations and 435 text documentation lessons is unprecedented. Skyrovix helped our team standardize modern React 19 and distributed backend patterns.',
-      rating: 5
-    },
-    {
-      name: 'Alexander Vogt',
-      role: 'Senior Full Stack Lead at Vercel ecosystem',
-      avatar: developerAvatars[0]?.url || developerAvatars[1].url,
-      text: 'Having a real in-browser code sandbox embedded inside the lessons makes practicing immediate. The Next.js 15 and Database courses are the best technical content on the web.',
-      rating: 5
-    },
-    {
-      name: 'Devon Miller',
-      role: 'Software Engineer at Datadog',
-      avatar: developerAvatars[3]?.url || developerAvatars[2].url,
-      text: 'The certificates are truly accredited and verifiable. Being able to demonstrate my mastery with a permanent credential URL gave me a massive edge in senior engineering interviews.',
-      rating: 5
-    }
-  ];
+  const [approvedReviews, setApprovedReviews] = useState<
+    Array<{ id: string; student_name: string; domain?: string; rating: number; review_text: string }>
+  >([]);
+
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_SHARED_API_URL || 'https://api.skyrovix.in';
+    fetch(`${apiBase}/api/public/reviews`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.reviews)) {
+          setApprovedReviews(data.reviews);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const faqs = [
     {
@@ -231,7 +223,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
     },
     {
       q: 'What is the Skyrovix Internship Program?',
-      a: 'Skyrovix offers a Government MSME accredited internship with 1-on-1 industry mentorship, real live enterprise web projects, performance-based stipend eligibility, and an official experience letter.'
+      a: 'Skyrovix (Udyam registered MSME: UDYAM-TN-17-0076606) offers an internship with mentor feedback on submissions, real live enterprise web projects, and an official experience letter.'
     }
   ];
 
@@ -572,7 +564,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                 <div className="inline-flex gap-8 animate-marquee whitespace-nowrap text-xs sm:text-sm font-bold text-slate-700 select-none">
                   <span className="flex items-center gap-2">🚀 <strong className="text-slate-900">1,000+ Active Students</strong></span>
                   <span className="text-orange-400 font-black">•</span>
-                  <span className="flex items-center gap-2">💼 <strong className="text-slate-900">Govt. MSME UDYAM Certified Internships</strong></span>
+                  <span className="flex items-center gap-2">💼 <strong className="text-slate-900">Udyam Registered MSME: UDYAM-TN-17-0076606</strong></span>
                   <span className="text-orange-400 font-black">•</span>
                   <span className="flex items-center gap-2">⚡ <strong className="text-slate-900">Live In-Browser Code Sandboxes</strong></span>
                   <span className="text-orange-400 font-black">•</span>
@@ -585,7 +577,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                   {/* Seamless Duplicate for Infinite Marquee */}
                   <span className="flex items-center gap-2">🚀 <strong className="text-slate-900">1,000+ Active Students</strong></span>
                   <span className="text-orange-400 font-black">•</span>
-                  <span className="flex items-center gap-2">💼 <strong className="text-slate-900">Govt. MSME UDYAM Certified Internships</strong></span>
+                  <span className="flex items-center gap-2">💼 <strong className="text-slate-900">Udyam Registered MSME: UDYAM-TN-17-0076606</strong></span>
                   <span className="text-orange-400 font-black">•</span>
                   <span className="flex items-center gap-2">⚡ <strong className="text-slate-900">Live In-Browser Code Sandboxes</strong></span>
                   <span className="text-orange-400 font-black">•</span>
@@ -934,7 +926,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
                 Interactive Text-Based Courses ({textCourses.length})
               </h2>
               <p className="text-xs text-slate-500 font-medium">
-                Scroll horizontally to explore all {textCourses.length} tracks — learn at your own pace with free MSME-verified certificates.
+                Scroll horizontally to explore all {textCourses.length} tracks — learn at your own pace with free verified certificates.
               </p>
             </div>
             <div className="flex items-center gap-2.5">
@@ -1099,57 +1091,58 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAuth }) => {
         </Stagger>
       </section>
 
-      {/* 7. STUDENT REVIEWS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-8">
-        <Reveal className="text-center space-y-2 max-w-2xl mx-auto">
-          <span className="text-xs font-bold text-[#FB4400] uppercase tracking-wider">
-            Student Outcomes
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-            Trusted by Top Engineers Worldwide
-          </h2>
-        </Reveal>
+      {/* 7. STUDENT REVIEWS (DB-only; hidden if no approved reviews exist) */}
+      {approvedReviews.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-8">
+          <Reveal className="text-center space-y-2 max-w-2xl mx-auto">
+            <span className="text-xs font-bold text-[#FB4400] uppercase tracking-wider">
+              Student Outcomes
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+              Verified Student Reviews
+            </h2>
+          </Reveal>
 
-        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6" staggerDelay={0.08}>
-          {testimonials.map((t, idx) => {
-            const cornerTints = ['bg-sky-50/90', 'bg-rose-50/90', 'bg-emerald-50/90'];
-            const tint = cornerTints[idx % cornerTints.length];
-            return (
-              <div
-                key={t.name}
-                className="group relative overflow-hidden p-6 sm:p-7 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4"
-              >
+          <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6" staggerDelay={0.08}>
+            {approvedReviews.map((t, idx) => {
+              const cornerTints = ['bg-sky-50/90', 'bg-rose-50/90', 'bg-emerald-50/90'];
+              const tint = cornerTints[idx % cornerTints.length];
+              const stars = Math.min(5, Math.max(1, Number(t.rating || 5)));
+              return (
                 <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full ${tint} transition-transform duration-500 group-hover:scale-110`}
-                />
-                <div className="relative z-10 space-y-3">
-                  <div className="flex items-center gap-1 text-amber-400">
-                    {[...Array(t.rating)].map((_, i) => (
-                      <Star key={i} size={14} className="fill-amber-400" />
-                    ))}
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic font-medium">
-                    "{t.text}"
-                  </p>
-                </div>
-
-                <div className="relative z-10 flex items-center gap-3 pt-4 border-t border-slate-100">
-                  <img
-                    src={t.avatar}
-                    alt={t.name}
-                    className="w-10 h-10 rounded-full object-cover border border-slate-200"
+                  key={t.id}
+                  className="group relative overflow-hidden p-6 sm:p-7 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4"
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full ${tint} transition-transform duration-500 group-hover:scale-110`}
                   />
-                  <div>
-                    <div className="text-xs font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">{t.name}</div>
-                    <div className="text-[11px] text-slate-500">{t.role}</div>
+                  <div className="relative z-10 space-y-3">
+                    <div className="flex items-center gap-1 text-amber-400">
+                      {[...Array(stars)].map((_, i) => (
+                        <Star key={i} size={14} className="fill-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic font-medium">
+                      "{t.review_text}"
+                    </p>
+                  </div>
+
+                  <div className="relative z-10 flex items-center gap-3 pt-4 border-t border-slate-100">
+                    <div className="w-10 h-10 rounded-full bg-[#FB4400]/10 text-[#FB4400] flex items-center justify-center font-bold text-sm border border-[#FB4400]/20">
+                      {(t.student_name || 'S').charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-[#FB4400] transition-colors">{t.student_name}</div>
+                      {t.domain && <div className="text-[11px] text-slate-500">{t.domain}</div>}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </Stagger>
-      </section>
+              );
+            })}
+          </Stagger>
+        </section>
+      )}
 
       {/* 8. FAQ ACCORDION */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 space-y-8">

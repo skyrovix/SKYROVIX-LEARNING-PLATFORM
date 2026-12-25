@@ -260,7 +260,7 @@ export const CourseFinalTestModal: React.FC<CourseFinalTestModalProps> = ({
                 <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
                   {lastScore.passed
                     ? certificateFee > 0
-                      ? `Congratulations! You passed the certification exam. Complete the ₹${certificateFee} certificate issuance fee to unlock your official MSME-verified certificate.`
+                      ? `Congratulations! You passed the certification exam. Complete the ₹${certificateFee} certificate issuance fee to unlock your verified certificate.`
                       : 'Congratulations! Your free official certificate is now unlocked and ready to download.'
                     : `You need at least 60% (${Math.ceil(questions.length * 0.6)}/${questions.length}) to pass and unlock your certificate. Review the course concepts and try again!`}
                 </p>
@@ -315,7 +315,7 @@ export const CourseFinalTestModal: React.FC<CourseFinalTestModalProps> = ({
                   <div className="text-sm font-extrabold text-slate-900 mt-0.5">{courseTitle}</div>
                   <div className="text-[11px] text-emerald-700 font-semibold mt-0.5 flex items-center gap-1">
                     <CheckCircle2 size={12} />
-                    <span>Test Passed ({lastScore?.pct || existingPass?.percentage || 100}%) • MSME QR Verified</span>
+                    <span>Test Passed ({lastScore?.pct || existingPass?.percentage || 100}%) • QR Verified</span>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
@@ -391,7 +391,7 @@ export const CourseFinalTestModal: React.FC<CourseFinalTestModalProps> = ({
               <div className="space-y-1">
                 <h3 className="text-xl font-black text-slate-900">Certificate Issued!</h3>
                 <p className="text-xs sm:text-sm text-slate-600">
-                  Your official MSME-accredited certificate for <strong>{courseTitle}</strong> is now unlocked.
+                  Your verified certificate for <strong>{courseTitle}</strong> is now unlocked.
                 </p>
               </div>
               <button

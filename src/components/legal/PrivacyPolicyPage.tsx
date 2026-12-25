@@ -79,7 +79,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               <span>1. Corporate Information & Scope</span>
             </h2>
             <p>
-              This Privacy Policy applies to the official <strong>Skyrovix Learning Platform</strong> (operating via <code>skyrovix.online</code> and integrated with <code>skyrovix.in</code>), an MSME-registered technical education enterprise registered in Chennai, Tamil Nadu, India.
+              This Privacy Policy applies to the official <strong>Skyrovix Learning Platform</strong> (operating via <code>skyrovix.online</code> and integrated with <code>skyrovix.in</code>), an Udyam registered MSME (UDYAM-TN-17-0076606) technical education enterprise in Chennai, Tamil Nadu, India.
             </p>
             <p>
               By accessing our platform, enrolling in our video masterclasses, completing text documentation courses, using our interactive in-browser code sandboxes, or generating course completion certificates, you agree to the collection and handling of your information as outlined herein.
@@ -250,7 +250,7 @@ export const PrivacyPolicyPage: React.FC = () => {
               In accordance with the Information Technology Act 2000 and the Digital Personal Data Protection Act, 2023, the details of our Grievance Officer are provided below:
             </p>
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs space-y-1 font-mono">
-              <div><strong>Entity:</strong> Skyrovix Engineering Academy (MSME Registered)</div>
+              <div><strong>Entity:</strong> Skyrovix Engineering Academy (Udyam registered MSME: UDYAM-TN-17-0076606)</div>
               <div><strong>Grievance Email:</strong> <a href="mailto:support@skyrovix.in" className="text-[#FB4400] underline font-bold">support@skyrovix.in</a></div>
               <div><strong>Payment Disputes:</strong> <a href="mailto:billing@skyrovix.in" className="text-[#FB4400] underline font-bold">billing@skyrovix.in</a></div>
               <div><strong>Registered Address:</strong> Chennai, Tamil Nadu - 600001, India</div>

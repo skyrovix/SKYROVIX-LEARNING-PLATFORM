@@ -231,16 +231,11 @@ const MainContent: React.FC = () => {
                   The next-generation technical education platform providing dual-track masterclass video series and 435 text documentation lessons with live in-browser code execution.
                 </p>
 
-                {/* MSME & Accreditation Badge */}
+                {/* MSME Registration Badge */}
                 <div className="pt-2 flex items-center gap-3">
-                  <img
-                    src={brandImages.msme}
-                    alt="MSME Certified"
-                    className="h-9 w-auto object-contain p-1 bg-slate-50 border border-slate-200 rounded-lg shadow-2xs"
-                  />
                   <div className="text-[11px] text-slate-600 font-medium">
-                    <span className="font-bold text-slate-800 block">MSME Registered Enterprise</span>
-                    <span>Recognized Technical Learning Institute</span>
+                    <span className="font-bold text-slate-800 block">Udyam registered MSME: UDYAM-TN-17-0076606</span>
+                    <span>Technical Learning Platform</span>
                   </div>
                 </div>
 

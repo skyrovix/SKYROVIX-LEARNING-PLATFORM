@@ -22,7 +22,7 @@ export const CourseCertificateCard: React.FC<CourseCertificateCardProps> = ({
   verifyUrl,
 }) => {
   const resolvedVerifyUrl =
-    verifyUrl || `https://skyrovix.in/verify-certificate?id=${encodeURIComponent(credentialId)}`;
+    verifyUrl || `https://skyrovix.in/verify/${encodeURIComponent(credentialId)}`;
 
   return (
     <div
@@ -70,19 +70,16 @@ export const CourseCertificateCard: React.FC<CourseCertificateCardProps> = ({
               </h1>
             )}
             <p className="text-[7px] sm:text-[9.5px] font-bold tracking-wider text-slate-700 mt-0.5">
-              Skill Development &amp; Future Tech Innovations • MSME Certified
+              Skill Development &amp; Future Tech Innovations
             </p>
             <p className="text-[6.5px] sm:text-[8px] text-[#f95c4b] font-semibold tracking-wide mt-0.5">
-              Registered under MSME, Ministry of MSME, Govt. of India ({COMPANY.udyamRegistry})
+              Udyam registered MSME: {COMPANY.udyamRegistry}
             </p>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
             {brandImages.yrTech && (
               <img src={brandImages.yrTech} alt="YR Tech" className="h-9 sm:h-13 w-auto object-contain" />
-            )}
-            {brandImages.msmeLogo2 && (
-              <img src={brandImages.msmeLogo2} alt="MSME India" className="h-6 sm:h-8.5 w-auto object-contain rounded-xs" />
             )}
           </div>
         </div>
@@ -148,7 +145,7 @@ export const CourseCertificateCard: React.FC<CourseCertificateCardProps> = ({
               <img src={brandImages.seal} alt="Official Verified Seal" className="w-9 h-9 sm:w-13 sm:h-13 mx-auto object-contain" />
             )}
             <p className="text-[7px] sm:text-[9px] font-bold text-slate-600 mt-1">Official Verified Seal</p>
-            <p className="text-[6.5px] sm:text-[8px] text-[#f95c4b] font-semibold">SKYROVIX • MSME</p>
+            <p className="text-[6.5px] sm:text-[8px] text-[#f95c4b] font-semibold">SKYROVIX</p>
           </div>
 
           {/* Col 3: QR Code Verification */}
@@ -178,12 +175,12 @@ export const CourseCertificateCard: React.FC<CourseCertificateCardProps> = ({
         {/* Bottom Security Footer */}
         <div className="flex items-center justify-between text-[6.5px] sm:text-[8px] text-slate-500 pt-2 border-t border-slate-200 mt-2 gap-2">
           <span>
-            A digitally verifiable credential issued by {COMPANY.legalName} (Udyam Registered – Ministry of MSME, Government of India).
+            A digitally verifiable credential issued by {COMPANY.legalName} (Udyam registered MSME: {COMPANY.udyamRegistry}).
           </span>
           <span className="shrink-0">
             Official verification portal:{' '}
-            <a href="https://skyrovix.in/verify-certificate" target="_blank" rel="noreferrer" className="text-[#f95c4b] font-bold underline">
-              https://skyrovix.in/verify-certificate
+            <a href={resolvedVerifyUrl} target="_blank" rel="noreferrer" className="text-[#f95c4b] font-bold underline">
+              https://skyrovix.in/verify
             </a>
           </span>
         </div>

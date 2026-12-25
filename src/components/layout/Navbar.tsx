@@ -255,7 +255,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             HIRING
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-500">Live projects & MSME Certificate</div>
+                        <div className="text-[11px] text-slate-500">Live projects &amp; Verified Certificate</div>
                         <div className="text-[10px] font-mono font-bold text-[#FB4400] mt-0.5 flex items-center gap-1">
                           <span>skyrovix.in</span>
                           <ExternalLink size={10} />

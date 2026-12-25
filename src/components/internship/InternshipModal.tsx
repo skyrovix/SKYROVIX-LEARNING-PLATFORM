@@ -139,7 +139,7 @@ export const InternshipModal: React.FC<InternshipModalProps> = ({ isOpen, onClos
               Launch Your Career with <span className="text-[#FB4400]">Skyrovix Technical Internships</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
-              Gain real hands-on industry experience by building production-grade software under senior engineering mentors. Receive an official Government MSME verified experience letter, performance stipend, and letter of recommendation (LOR).
+              Gain real hands-on industry experience by building production-grade software with mentor feedback on submissions. Receive a verified experience letter and letter of recommendation (LOR) upon completion.
             </p>
           </div>
 
@@ -152,13 +152,13 @@ export const InternshipModal: React.FC<InternshipModalProps> = ({ isOpen, onClos
             </div>
             <div className="p-4 rounded-2xl bg-orange-50/60 border border-orange-200/80 text-center space-y-1">
               <Award className="w-5 h-5 text-[#FB4400] mx-auto" />
-              <div className="text-xs font-bold text-slate-900">MSME Accredited</div>
+              <div className="text-xs font-bold text-slate-900">Udyam Registered</div>
               <div className="text-[11px] text-slate-500">Verified Experience Certificate</div>
             </div>
             <div className="p-4 rounded-2xl bg-orange-50/60 border border-orange-200/80 text-center space-y-1">
               <Users className="w-5 h-5 text-[#FB4400] mx-auto" />
-              <div className="text-xs font-bold text-slate-900">1:1 Mentorship</div>
-              <div className="text-[11px] text-slate-500">Weekly code reviews</div>
+              <div className="text-xs font-bold text-slate-900">Mentor Feedback</div>
+              <div className="text-[11px] text-slate-500">Feedback on submissions</div>
             </div>
             <div className="p-4 rounded-2xl bg-orange-50/60 border border-orange-200/80 text-center space-y-1">
               <Briefcase className="w-5 h-5 text-[#FB4400] mx-auto" />

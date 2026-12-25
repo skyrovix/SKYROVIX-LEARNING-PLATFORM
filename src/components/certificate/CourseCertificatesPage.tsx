@@ -189,7 +189,7 @@ export const CourseCertificatesPage: React.FC = () => {
   };
 
   const handleCopyLink = (credentialId: string) => {
-    const url = `https://skyrovix.in/verify-certificate?id=${credentialId}`;
+    const url = `https://skyrovix.in/verify/${credentialId}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(url);
     }
@@ -335,7 +335,7 @@ export const CourseCertificatesPage: React.FC = () => {
                 <ShieldCheck size={14} />
                 <span>OFFICIAL SKYROVIX ACADEMIC CREDENTIALS</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span className="text-emerald-700">MSME ACCREDITED</span>
+                <span className="text-emerald-700">UDYAM REGISTERED MSME</span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight font-display">
@@ -343,23 +343,18 @@ export const CourseCertificatesPage: React.FC = () => {
               </h1>
 
               <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                Certificates are officially awarded and issued only upon <strong>100% course completion</strong>. Every credential includes tamper-proof cryptographic verification, MSME recognition, and official signatures from our founders.
+                Certificates are officially awarded and issued only upon <strong>100% course completion</strong>. Every credential includes tamper-proof cryptographic verification and official signatures from our founders.
               </p>
             </div>
 
-            {/* Accreditation Badge Box */}
+            {/* Registration Badge Box */}
             <div className="flex sm:flex-row items-center gap-4 bg-[#FAF8F5] border border-slate-200/80 p-4 rounded-2xl shrink-0">
-              <img
-                src={brandImages.msme}
-                alt="MSME Certified"
-                className="h-12 w-auto object-contain p-1 bg-white border border-slate-200 rounded-xl shadow-2xs"
-              />
               <div className="text-left">
-                <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">ACCREDITATION</div>
+                <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">REGISTRATION</div>
                 <div className="text-xs font-black text-slate-900">{COMPANY.legalName}</div>
                 <div className="text-[11px] text-emerald-600 font-bold flex items-center gap-1 mt-0.5">
                   <CheckCircle2 size={12} />
-                  <span>Govt MSME: {COMPANY.udyamRegistry}</span>
+                  <span>Udyam registered MSME: {COMPANY.udyamRegistry}</span>
                 </div>
               </div>
             </div>

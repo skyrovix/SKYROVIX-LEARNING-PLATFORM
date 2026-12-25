@@ -129,8 +129,8 @@ export const AboutPage: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 sm:px-3 py-1 rounded-full border border-emerald-200/90 flex items-center gap-1.5 shadow-2xs">
               <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
-              <span className="hidden sm:inline">Govt. MSME Certified UDYAM-TN-17-0076606</span>
-              <span className="sm:hidden font-mono">MSME Certified</span>
+              <span className="hidden sm:inline">Udyam registered MSME: UDYAM-TN-17-0076606</span>
+              <span className="sm:hidden font-mono">UDYAM-TN-17-0076606</span>
             </span>
           </div>
         </div>
@@ -240,7 +240,7 @@ export const AboutPage: React.FC = () => {
                 cornerTint: 'bg-sky-50/90',
               },
               {
-                title: 'MSME Certified',
+                title: 'Udyam Registered MSME',
                 desc: 'Tamper-proof verifiable QR credentials',
                 icon: ShieldCheck,
                 iconBg: 'from-emerald-400 to-teal-600 shadow-emerald-500/25',
@@ -355,12 +355,12 @@ export const AboutPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Govt. MSME Certified Card */}
+          {/* Udyam Registered MSME Card */}
           <div className="p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-50/70 via-white to-orange-50/50 border-2 border-emerald-200/90 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5">
             <div className="space-y-1.5 text-center sm:text-left w-full sm:w-auto">
               <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                 <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
-                <span>Govt. MSME Certified Enterprise</span>
+                <span>Udyam registered MSME: UDYAM-TN-17-0076606</span>
               </div>
               <h4 className="text-lg sm:text-xl font-black text-slate-900 font-mono tracking-tight pt-1 break-all sm:break-normal">
                 UDYAM-TN-17-0076606
@@ -371,8 +371,6 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="flex items-center justify-center gap-3 sm:gap-4 shrink-0 bg-white p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-emerald-100 shadow-2xs w-full sm:w-auto">
-              <img src={brandImages.msme} alt="MSME India" className="h-10 sm:h-12 w-auto object-contain" />
-              <div className="h-8 sm:h-10 w-px bg-slate-200" />
               <img src={brandImages.seal} alt="Official Seal" className="h-10 sm:h-12 w-auto object-contain" />
             </div>
           </div>

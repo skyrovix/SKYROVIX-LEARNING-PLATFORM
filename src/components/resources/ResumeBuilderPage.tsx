@@ -282,7 +282,7 @@ export const ResumeBuilderPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Engineer ATS-friendly, MSME & Tech industry-compliant developer resumes with real-time A4 rendering.
+                Engineer ATS-friendly, tech industry-compliant developer resumes with real-time A4 rendering.
               </p>
             </div>
           </div>

@@ -73,7 +73,7 @@ export const CertificateVerifyPage: React.FC = () => {
             Verify Official Course Certificate
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto leading-relaxed">
-            All Skyrovix certificates are issued only upon 100% course completion, cryptographically validated, and officially accredited under Govt. MSME ({COMPANY.udyamRegistry}).
+            All Skyrovix certificates are issued only upon 100% course completion and validated against our verification registry (Udyam registered MSME: {COMPANY.udyamRegistry}).
           </p>
 
           {/* Search Box */}
@@ -109,7 +109,7 @@ export const CertificateVerifyPage: React.FC = () => {
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 no-print">
               <div className="flex items-center gap-2 text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-bold text-xs">
                 <CheckCircle2 size={16} className="fill-emerald-600 text-white" />
-                <span>Verified Active Credential • Official MSME Record</span>
+                <span>Verified Active Credential</span>
               </div>
               <div className="flex items-center gap-2">
                 <button

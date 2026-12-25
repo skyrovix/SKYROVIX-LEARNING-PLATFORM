@@ -375,7 +375,7 @@ export const EditProfilePage: React.FC<EditProfilePageProps> = ({ onBackToOvervi
                 />
                 <span className="text-[10px] text-orange-600 font-medium flex items-center gap-1">
                   <ShieldCheck size={11} />
-                  <span>This exact name will be printed on all your MSME verified certificates.</span>
+                  <span>This exact name will be printed on all your verified certificates.</span>
                 </span>
               </div>
 
@@ -793,7 +793,7 @@ export const EditProfilePage: React.FC<EditProfilePageProps> = ({ onBackToOvervi
               <span>Certificate Assurance</span>
             </h4>
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Whenever you complete 100% of any video or text course, your certificate will automatically be issued with your chosen <strong>Certificate Legal Name</strong> and verified against Government MSME standards.
+              Whenever you complete 100% of any video or text course, your certificate will automatically be issued with your chosen <strong>Certificate Legal Name</strong> and verifiable online.
             </p>
           </div>
 
