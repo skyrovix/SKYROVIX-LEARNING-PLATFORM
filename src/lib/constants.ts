@@ -5,7 +5,7 @@ export const COMPANY = {
   tagline: "Skill Development & Future Tech Innovations",
   motto: "Empowering Future Innovators",
   udyamRegistry: "UDYAM-TN-17-0076606",
-  email: "skyrovix@gmail.com",
+  email: "support@skyrovix.in",
   website: "https://skyrovix.in",
   verificationPortal: "https://skyrovix.in/verify",
   founder: {
